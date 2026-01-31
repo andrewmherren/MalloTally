@@ -5,14 +5,14 @@ from .models import InventoryItem
 
 
 @login_required
-@permission_required("inventory.view_inventoryitem", raise_exception=True)
+@permission_required("inventory.can_view_inventory", raise_exception=True)
 def inventory_list(request):
     items = InventoryItem.objects.all()
     return render(request, "inventory/inventory_list.html", {"items": items})
 
 
 @login_required
-@permission_required("inventory.change_inventoryitem", raise_exception=True)
+@permission_required("inventory.can_edit_inventory", raise_exception=True)
 def inventory_update(request, pk):
     item = get_object_or_404(InventoryItem, pk=pk)
     if request.method == "POST":

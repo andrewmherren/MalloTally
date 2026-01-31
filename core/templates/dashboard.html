@@ -5,19 +5,13 @@
 <h1>Welcome, {{ user.first_name|default:user.username }}!</h1>
 
 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem; margin-top: 2rem;">
-    {% if perms.inventory.view_inventoryitem %}
+    {% if perms.inventory.can_view_inventory %}
     <div class="dashboard-card">
         <h2 style="margin-top: 0;">📦 Inventory</h2>
         <p>Manage and track your inventory items.</p>
         <a href="{% url 'inventory_list' %}" class="btn" style="display: inline-block;">View Inventory</a>
     </div>
     {% endif %}
-
-    <div class="dashboard-card">
-        <h2 style="margin-top: 0;">⚙️ Settings</h2>
-        <p>Manage your account and preferences.</p>
-        <a href="#" class="btn" style="display: inline-block;">Settings</a>
-    </div>
 
     {% if user.is_staff %}
     <div class="dashboard-card">

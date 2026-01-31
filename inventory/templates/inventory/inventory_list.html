@@ -35,7 +35,7 @@
                 {% endif %}
             </td>
             <td>
-                {% if perms.inventory.change_inventoryitem %}
+                {% if perms.inventory.can_edit_inventory %}
                 <a href="{% url 'inventory_update' item.pk %}" class="action-link">Edit</a>
                 {% endif %}
             </td>

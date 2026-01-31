@@ -13,7 +13,11 @@
 <body class="{% block body_class %}{% endblock %}">
     <header class="app-header">
         <div class="header-left">
+            {% if user.is_authenticated %}
+            <a href="{% url 'dashboard' %}" class="app-logo">MalloTally</a>
+            {% else %}
             <span class="app-logo">MalloTally</span>
+            {% endif %}
         </div>
         <div class="header-right">
             {% if user.is_authenticated %}
