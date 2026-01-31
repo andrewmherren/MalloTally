@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Audit Log Detail{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'themes/default/audit_log.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="audit-log-header">
+    <h1>Audit Log Detail</h1>
+    <a href="{% url 'audit_log_list' %}" class="back-link">← Back to Audit Logs</a>
+</div>
+
+<div class="detail-container">
+    <div class="detail-section">
+        <h2>Log Information</h2>
+        <table class="detail-table">
+            <tr>
+                <th>Timestamp:</th>
+                <td>{{ log_entry.timestamp|date:"Y-m-d H:i:s" }}</td>
+            </tr>
+            <tr>
+                <th>User:</th>
+                <td>{{ log_entry.actor.username|default:"System" }}</td>
+            </tr>
+            <tr>
+                <th>Action:</th>
+                <td>
+                    {% if log_entry.action == 0 %}
+                    <span class="badge badge-success">Created</span>
+                    {% elif log_entry.action == 1 %}
+                    <span class="badge badge-info">Updated</span>
+                    {% elif log_entry.action == 2 %}
+                    <span class="badge badge-danger">Deleted</span>
+                    {% endif %}
+                </td>
+            </tr>
+            <tr>
+                <th>Model:</th>
+                <td>{{ log_entry.content_type.model }}</td>
+            </tr>
+            <tr>
+                <th>Object:</th>
+                <td>{{ log_entry.object_repr }}</td>
+            </tr>
+            <tr>
+                <th>Object ID:</th>
+                <td>{{ log_entry.object_pk }}</td>
+            </tr>
+            {% if log_entry.remote_addr %}
+            <tr>
+                <th>IP Address:</th>
+                <td>{{ log_entry.remote_addr }}</td>
+            </tr>
+            {% endif %}
+        </table>
+    </div>
+
+    {% if changes %}
+    <div class="detail-section">
+        <h2>Field Changes</h2>
+        <table class="changes-table">
+            <thead>
+                <tr>
+                    <th>Field</th>
+                    <th>Old Value</th>
+                    <th>New Value</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for change in changes %}
+                <tr>
+                    <td><strong>{{ change.field }}</strong></td>
+                    <td>{{ change.old_value|default:"<em>(empty)</em>" }}</td>
+                    <td>{{ change.new_value|default:"<em>(empty)</em>" }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="detail-section">
+        <p class="info-text">No field changes recorded (likely a create or delete action).</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

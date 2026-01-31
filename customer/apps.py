@@ -6,4 +6,14 @@ class CustomerConfig(AppConfig):
     name = "customer"
 
     def ready(self):
+        from auditlog.registry import auditlog
+
         import customer.signals
+
+        from .models import Address, Contact, Customer, Location
+
+        # Register models for audit logging
+        auditlog.register(Customer)
+        auditlog.register(Contact)
+        auditlog.register(Address)
+        auditlog.register(Location)

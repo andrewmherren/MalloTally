@@ -6,4 +6,15 @@ class InventoryConfig(AppConfig):
     name = "inventory"
 
     def ready(self):
+        from auditlog.registry import auditlog
+
         import inventory.signals
+
+        from .models import Color, Grade, InventoryItem, Size, Type
+
+        # Register models for audit logging
+        auditlog.register(InventoryItem)
+        auditlog.register(Type)
+        auditlog.register(Grade)
+        auditlog.register(Color)
+        auditlog.register(Size)

@@ -4,3 +4,4 @@ django-environ
 django-storages
 psycopg2-binary
 gunicorn
+django-auditlog

@@ -28,6 +28,20 @@
         <a href="/admin/" class="btn" style="display: inline-block;">Admin Panel</a>
     </div>
     {% endif %}
+
+    {% if perms.audit_log.can_view_audit_log %}
+    <div class="dashboard-card">
+        <h2 style="margin-top: 0;">📋 Audit Logs</h2>
+        <p>View system activity and change history.</p>
+        <a href="{% url 'audit_log_list' %}" class="btn" style="display: inline-block;">View Audit Logs</a>
+    </div>
+    {% endif %}
+
+    <div class="dashboard-card">
+        <h2 style="margin-top: 0;">🔐 My Activity</h2>
+        <p>View your login history and account activity.</p>
+        <a href="{% url 'my_login_history' %}" class="btn" style="display: inline-block;">My Login History</a>
+    </div>
 </div>
 {% endblock %}
 
