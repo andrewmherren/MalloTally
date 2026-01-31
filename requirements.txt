@@ -1,0 +1,6 @@
+# requirements.txt
+
+django-environ
+django-storages
+psycopg2-binary
+gunicorn

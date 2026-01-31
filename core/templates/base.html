@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MalloTally{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'themes/default/main.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+    <header class="app-header">
+        <div class="header-left">
+            <span class="app-logo">MalloTally</span>
+        </div>
+        <div class="header-right">
+            {% if user.is_authenticated %}
+            <span class="user-info">{{ user.first_name|default:user.username }}</span>
+            <a href="{% url 'logout' %}" class="logout-link">Logout</a>
+            {% else %}
+            <a href="{% url 'login' %}" class="login-link">Login</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <div class="app-container">
+        <main class="app-main">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <footer class="app-footer">
+        <p>&copy; 2026 MalloTally. All rights reserved.</p>
+    </footer>
+</body>
+
+</html>

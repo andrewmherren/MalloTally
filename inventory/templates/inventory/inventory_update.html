@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}Edit Inventory - MalloTally{% endblock %}
+
+{% block content %}
+<h1>Edit Inventory Item</h1>
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="form-group">
+        <label for="type">Type:</label>
+        <input type="text" id="type" value="{{ item.type.name }}" readonly>
+    </div>
+
+    <div class="form-group">
+        <label for="grade">Grade:</label>
+        <input type="text" id="grade" value="{{ item.grade.name }}" readonly>
+    </div>
+
+    <div class="form-group">
+        <label for="color">Color:</label>
+        <input type="text" id="color" value="{{ item.color.name }}" readonly>
+    </div>
+
+    <div class="form-group">
+        <label for="size">Size:</label>
+        <input type="text" id="size" value='{{ item.size.inches }}"' readonly>
+    </div>
+
+    <div class="form-group">
+        <label for="sku">SKU:</label>
+        <input type="text" id="sku" value="{{ item.sku }}" readonly>
+    </div>
+
+    <div class="form-group">
+        <label for="quantity">Quantity:</label>
+        <input type="number" id="quantity" name="quantity" value="{{ item.quantity }}" min="0" required>
+    </div>
+
+    <div class="form-group">
+        <button type="submit">Save Changes</button>
+        <a href="{% url 'inventory_list' %}" class="btn" style="display: inline-block; background: #95a5a6;">Cancel</a>
+    </div>
+</form>
+{% endblock %}

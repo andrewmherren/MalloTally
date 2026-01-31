@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Inventory{% endblock %}
+
+{% block content %}
+<h1>Inventory Management</h1>
+
+{% if items %}
+<table>
+    <thead>
+        <tr>
+            <th>Type</th>
+            <th>Grade</th>
+            <th>Color</th>
+            <th>Size</th>
+            <th>SKU</th>
+            <th>Quantity</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in items %}
+        <tr>
+            <td>{{ item.type.name }}</td>
+            <td>{{ item.grade.name }}</td>
+            <td>{{ item.color.name }}</td>
+            <td>{{ item.size.inches }}"</td>
+            <td><code>{{ item.sku }}</code></td>
+            <td>
+                {% if item.quantity > 50 %}
+                <span class="badge badge-success">{{ item.quantity }}</span>
+                {% elif item.quantity > 10 %}
+                <span class="badge badge-warning">{{ item.quantity }}</span>
+                {% else %}
+                <span class="badge badge-danger">{{ item.quantity }}</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if perms.inventory.change_inventoryitem %}
+                <a href="{% url 'inventory_update' item.pk %}" class="action-link">Edit</a>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No inventory items found.</p>
+{% endif %}
+{% endblock %}
