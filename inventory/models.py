@@ -1,7 +1,7 @@
 from django.db import models
 
 
-class InventoryType(models.Model):
+class Type(models.Model):
     name = models.CharField(max_length=50, unique=True)
 
     def __str__(self):
@@ -29,8 +29,52 @@ class Size(models.Model):
         return f'{self.inches}"'
 
 
+# Bridge tables to define valid attribute combinations per type
+class TypeGrade(models.Model):
+    """Defines which grades are valid for each inventory type"""
+
+    type = models.ForeignKey(
+        Type, on_delete=models.CASCADE, related_name="valid_grades"
+    )
+    grade = models.ForeignKey(Grade, on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = ("type", "grade")
+
+    def __str__(self):
+        return f"{self.type} - {self.grade}"
+
+
+class TypeColor(models.Model):
+    """Defines which colors are valid for each inventory type"""
+
+    type = models.ForeignKey(
+        Type, on_delete=models.CASCADE, related_name="valid_colors"
+    )
+    color = models.ForeignKey(Color, on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = ("type", "color")
+
+    def __str__(self):
+        return f"{self.type} - {self.color}"
+
+
+class TypeSize(models.Model):
+    """Defines which sizes are valid for each inventory type"""
+
+    type = models.ForeignKey(Type, on_delete=models.CASCADE, related_name="valid_sizes")
+    size = models.ForeignKey(Size, on_delete=models.CASCADE)
+
+    class Meta:
+        unique_together = ("type", "size")
+
+    def __str__(self):
+        return f"{self.type} - {self.size}"
+
+
 class InventoryItem(models.Model):
-    type = models.ForeignKey(InventoryType, on_delete=models.PROTECT)
+    type = models.ForeignKey(Type, on_delete=models.PROTECT)
     grade = models.ForeignKey(Grade, on_delete=models.PROTECT)
     color = models.ForeignKey(Color, on_delete=models.PROTECT)
     size = models.ForeignKey(Size, on_delete=models.PROTECT)
@@ -42,3 +86,29 @@ class InventoryItem(models.Model):
 
     def __str__(self):
         return f"{self.type} {self.grade} {self.color} {self.size}"
+
+    def clean(self):
+        """Validate that grade, color, and size are valid for this type"""
+        from django.core.exceptions import ValidationError
+
+        errors = {}
+
+        # Check if grade is valid for this type
+        if not self.type.valid_grades.filter(grade=self.grade).exists():
+            errors["grade"] = f"{self.grade} is not valid for {self.type}"
+
+        # Check if color is valid for this type
+        if not self.type.valid_colors.filter(color=self.color).exists():
+            errors["color"] = f"{self.color} is not valid for {self.type}"
+
+        # Check if size is valid for this type
+        if not self.type.valid_sizes.filter(size=self.size).exists():
+            errors["size"] = f"{self.size} is not valid for {self.type}"
+
+        if errors:
+            raise ValidationError(errors)
+
+    def save(self, *args, **kwargs):
+        """Run clean before saving"""
+        self.clean()
+        super().save(*args, **kwargs)

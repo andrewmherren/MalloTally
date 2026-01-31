@@ -1,12 +1,12 @@
 from django.core.management.base import BaseCommand
 
-from inventory.models import Color, Grade, InventoryType, Size
+from inventory.models import Color, Grade, Size, Type
 
 
 class Command(BaseCommand):
     def handle(self, *args, **kwargs):
         for name in ["plywood", "lumber", "flooring"]:
-            InventoryType.objects.get_or_create(name=name)
+            Type.objects.get_or_create(name=name)
 
         for g in ["A", "B", "C"]:
             Grade.objects.get_or_create(name=g)

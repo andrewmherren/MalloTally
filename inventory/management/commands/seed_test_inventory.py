@@ -1,6 +1,6 @@
 from django.core.management.base import BaseCommand
 
-from inventory.models import Color, Grade, InventoryItem, InventoryType, Size
+from inventory.models import Color, Grade, InventoryItem, Size, Type
 
 try:
     from faker import Faker
@@ -23,15 +23,13 @@ class Command(BaseCommand):
         fake = Faker()
 
         # Get all options from existing models
-        types = list(InventoryType.objects.all())
+        types = list(Type.objects.all())
         grades = list(Grade.objects.all())
         colors = list(Color.objects.all())
         sizes = list(Size.objects.all())
 
         if not types or not grades or not colors or not sizes:
-            self.stdout.write(
-                self.style.ERROR("Seed your InventoryType/Grade/Color/Size first")
-            )
+            self.stdout.write(self.style.ERROR("Seed your Type/Grade/Color/Size first"))
             return
 
         for _ in range(50):  # create 50 fake items

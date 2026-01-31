@@ -1,19 +1,61 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block title %}Inventory{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'themes/default/inventory.css' %}">
+{% endblock %}
 
 {% block content %}
 <h1>Inventory Management</h1>
 
 {% if items %}
-<table>
+<table id="inventoryTable">
     <thead>
         <tr>
-            <th>Type</th>
-            <th>Grade</th>
-            <th>Color</th>
-            <th>Size</th>
-            <th>SKU</th>
-            <th>Quantity</th>
+            <th>
+                <a href="?sort=type__name&order={% if sort == 'type__name' and order == 'asc' %}desc{% else %}asc{% endif %}"
+                    class="sort-link">
+                    Type {% if sort == 'type__name' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                </a>
+                <input type="text" class="column-filter" name="type" value="{{ filters.type }}" placeholder="Filter...">
+            </th>
+            <th>
+                <a href="?sort=grade__name&order={% if sort == 'grade__name' and order == 'asc' %}desc{% else %}asc{% endif %}"
+                    class="sort-link">
+                    Grade {% if sort == 'grade__name' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                </a>
+                <input type="text" class="column-filter" name="grade" value="{{ filters.grade }}"
+                    placeholder="Filter...">
+            </th>
+            <th>
+                <a href="?sort=color__name&order={% if sort == 'color__name' and order == 'asc' %}desc{% else %}asc{% endif %}"
+                    class="sort-link">
+                    Color {% if sort == 'color__name' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                </a>
+                <input type="text" class="column-filter" name="color" value="{{ filters.color }}"
+                    placeholder="Filter...">
+            </th>
+            <th>
+                <a href="?sort=size__inches&order={% if sort == 'size__inches' and order == 'asc' %}desc{% else %}asc{% endif %}"
+                    class="sort-link">
+                    Size {% if sort == 'size__inches' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                </a>
+                <input type="text" class="column-filter" name="size" value="{{ filters.size }}" placeholder="Filter...">
+            </th>
+            <th>
+                <a href="?sort=sku&order={% if sort == 'sku' and order == 'asc' %}desc{% else %}asc{% endif %}"
+                    class="sort-link">
+                    SKU {% if sort == 'sku' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                </a>
+                <input type="text" class="column-filter" name="sku" value="{{ filters.sku }}" placeholder="Filter...">
+            </th>
+            <th>
+                <a href="?sort=quantity&order={% if sort == 'quantity' and order == 'asc' %}desc{% else %}asc{% endif %}"
+                    class="sort-link">
+                    Quantity {% if sort == 'quantity' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                </a>
+            </th>
             <th>Actions</th>
         </tr>
     </thead>
@@ -46,4 +88,6 @@
 {% else %}
 <p>No inventory items found.</p>
 {% endif %}
+
+<script src="{% static 'js/inventory.js' %}"></script>
 {% endblock %}

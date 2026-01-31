@@ -1,0 +1,35 @@
+/* Inventory Page Styles for Default Theme */
+
+#inventoryTable th {
+    vertical-align: top;
+    padding: 0.5rem 1rem;
+}
+
+.sort-link {
+    display: block;
+    color: #fff;
+    text-decoration: none;
+    padding: 0.5rem 0;
+    font-weight: 600;
+}
+
+.sort-link:hover {
+    color: #fff;
+    opacity: 0.8;
+}
+
+.column-filter {
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.4rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    background: #fff;
+}
+
+.column-filter:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
