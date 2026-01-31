@@ -63,17 +63,10 @@ class Location(models.Model):
 
 
 class Customer(models.Model):
-    """Customer with optional locations, contacts, and address"""
+    """Customer with optional locations and contacts"""
 
     name = models.CharField(max_length=200)
     is_active = models.BooleanField(default=True)
-    address = models.ForeignKey(
-        Address,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
-        related_name="customers",
-    )
     locations = models.ManyToManyField(Location, blank=True, related_name="customers")
     contacts = models.ManyToManyField(Contact, blank=True, related_name="customers")
 

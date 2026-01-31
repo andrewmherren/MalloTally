@@ -231,11 +231,8 @@ class Command(BaseCommand):
         # Create simple customers (5)
         self.stdout.write("Creating simple customers...")
         for i, company in enumerate(companies[:5]):
-            # Create customer address
-            addr = Address.objects.create(**addresses[i])
-
             # Create customer
-            customer = Customer.objects.create(name=company["name"], address=addr)
+            customer = Customer.objects.create(name=company["name"])
 
             # Create and link contact
             contact_data = company["contacts"][0]
@@ -247,11 +244,8 @@ class Command(BaseCommand):
         # Create complex customers with locations (5)
         self.stdout.write("Creating complex customers with locations...")
         for i, company in enumerate(companies[5:], start=5):
-            # Create customer address
-            addr = Address.objects.create(**addresses[i])
-
             # Create customer
-            customer = Customer.objects.create(name=company["name"], address=addr)
+            customer = Customer.objects.create(name=company["name"])
 
             # Create 2-3 locations with addresses and contacts
             num_locations = 2 if i % 2 == 0 else 3

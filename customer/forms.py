@@ -26,8 +26,6 @@ class CustomerForm(forms.ModelForm):
 
 
 class ContactForm(forms.ModelForm):
-    phone = forms.CharField(required=False, validators=[phone_validator])
-
     class Meta:
         model = Contact
         fields = ["first_name", "last_name", "title", "phone"]

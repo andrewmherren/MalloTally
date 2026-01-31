@@ -3,12 +3,12 @@ from django.contrib.contenttypes.models import ContentType
 from django.db.models.signals import post_migrate
 from django.dispatch import receiver
 
-from .models import InventoryItem
+from .models import Inventory
 
 
 @receiver(post_migrate)
 def create_inventory_groups(sender, **kwargs):
-    ct = ContentType.objects.get_for_model(InventoryItem)
+    ct = ContentType.objects.get_for_model(Inventory)
 
     view_perm, _ = Permission.objects.get_or_create(
         codename="can_view_inventory",

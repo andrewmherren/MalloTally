@@ -152,19 +152,6 @@ def contact_remove_from_location(request, location_pk, contact_pk):
 
 
 @login_required
-@permission_required("customer.can_edit_customer", raise_exception=True)
-@require_POST
-def customer_address_create(request, pk):
-    customer = get_object_or_404(Customer, pk=pk)
-    form = AddressForm(request.POST)
-    if form.is_valid():
-        address = form.save()
-        customer.address = address
-        customer.save()
-        return JsonResponse({"ok": True, "address_id": address.id})
-    return JsonResponse({"ok": False, "errors": form.errors}, status=400)
-
-
 @login_required
 @permission_required("customer.can_edit_customer", raise_exception=True)
 @require_POST
@@ -177,19 +164,6 @@ def location_address_create(request, pk):
         location.save()
         return JsonResponse({"ok": True, "address_id": address.id})
     return JsonResponse({"ok": False, "errors": form.errors}, status=400)
-
-
-@login_required
-@permission_required("customer.can_edit_customer", raise_exception=True)
-@require_POST
-def customer_address_delete(request, pk):
-    customer = get_object_or_404(Customer, pk=pk)
-    address = customer.address
-    customer.address = None
-    customer.save()
-    if address:
-        address.delete()
-    return JsonResponse({"ok": True})
 
 
 @login_required

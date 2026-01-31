@@ -1,15 +1,6 @@
 from django.contrib import admin
 
-from .models import (
-    Color,
-    Grade,
-    InventoryItem,
-    Size,
-    Type,
-    TypeColor,
-    TypeGrade,
-    TypeSize,
-)
+from .models import Color, Grade, Inventory, Size, Type, TypeColor, TypeGrade, TypeSize
 
 admin.site.register(Type)
 admin.site.register(Grade)
@@ -38,9 +29,18 @@ class TypeSizeAdmin(admin.ModelAdmin):
     search_fields = ("type__name", "size__inches")
 
 
-@admin.register(InventoryItem)
-class InventoryItemAdmin(admin.ModelAdmin):
-    list_display = ("type", "grade", "color", "size", "sku", "quantity")
-    list_filter = ("type", "grade", "color", "size")
+@admin.register(Inventory)
+class InventoryAdmin(admin.ModelAdmin):
+    list_display = (
+        "type",
+        "grade",
+        "color",
+        "size",
+        "sku",
+        "quantity",
+        "default_price",
+        "is_active",
+    )
+    list_filter = ("type", "grade", "color", "size", "is_active")
     search_fields = ("sku",)
     ordering = ("type", "sku")

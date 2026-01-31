@@ -1,13 +1,13 @@
 from django.contrib.auth.decorators import login_required, permission_required
 from django.shortcuts import get_object_or_404, redirect, render
 
-from .models import InventoryItem
+from .models import Inventory
 
 
 @login_required
 @permission_required("inventory.can_view_inventory", raise_exception=True)
 def inventory_list(request):
-    items = InventoryItem.objects.select_related("type", "grade", "color", "size").all()
+    items = Inventory.objects.select_related("type", "grade", "color", "size").all()
 
     # Get filter parameters
     type_filter = request.GET.get("type", "")
@@ -56,10 +56,11 @@ def inventory_list(request):
 @login_required
 @permission_required("inventory.can_edit_inventory", raise_exception=True)
 def inventory_update(request, pk):
-    item = get_object_or_404(InventoryItem, pk=pk)
+    item = get_object_or_404(Inventory, pk=pk)
     if request.method == "POST":
-        # super simple example, you’ll probably want a ModelForm
+        # Update quantity and default_price from form
         item.quantity = request.POST.get("quantity", item.quantity)
+        item.default_price = request.POST.get("default_price", item.default_price)
         item.save()
         return redirect("inventory_list")
     return render(request, "inventory/inventory_update.html", {"item": item})

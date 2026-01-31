@@ -10,10 +10,10 @@ class InventoryConfig(AppConfig):
 
         import inventory.signals
 
-        from .models import Color, Grade, InventoryItem, Size, Type
+        from .models import Color, Grade, Inventory, Size, Type
 
         # Register models for audit logging
-        auditlog.register(InventoryItem)
+        auditlog.register(Inventory)
         auditlog.register(Type)
         auditlog.register(Grade)
         auditlog.register(Color)

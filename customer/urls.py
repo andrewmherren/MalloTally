@@ -32,19 +32,9 @@ urlpatterns = [
         name="contact_remove_from_location",
     ),
     path(
-        "<int:pk>/address/create/",
-        views.customer_address_create,
-        name="customer_address_create",
-    ),
-    path(
         "locations/<int:pk>/address/create/",
         views.location_address_create,
         name="location_address_create",
-    ),
-    path(
-        "<int:pk>/address/delete/",
-        views.customer_address_delete,
-        name="customer_address_delete",
     ),
     path(
         "locations/<int:pk>/address/delete/",

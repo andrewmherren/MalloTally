@@ -32,60 +32,6 @@
 
 <div class="customer-detail-container">
     <section class="info-section">
-        <div class="section-header">
-            <h2>Customer Information</h2>
-            {% if has_edit_permission and not customer.address %}
-            <button class="add-toggle add-text-button" type="button" data-target="#customer-address-add">+ New Address</button>
-            {% endif %}
-        </div>
-
-        {% if customer.address %}
-        <div class="editable-card" data-update-url="{% url 'address_update' customer.address.id %}" data-delete-url="{% url 'customer_address_delete' customer.id %}">
-            <div class="card-actions">
-                {% if has_edit_permission %}
-                <button class="icon-button edit-toggle" type="button" aria-label="Edit address">✎</button>
-                <button class="icon-button save-action" type="button" aria-label="Save address">💾</button>
-                <button class="icon-button cancel-action" type="button" aria-label="Cancel">✕</button>
-                <button class="icon-button delete-action" type="button" aria-label="Delete address">🗑</button>
-                {% endif %}
-            </div>
-            <div class="display-block">
-                <p>{{ customer.address.street_address_1 }}{% if customer.address.street_address_2 %}<br>{{ customer.address.street_address_2 }}{% endif %}</p>
-                <p>{{ customer.address.city }}, {{ customer.address.state }} {{ customer.address.zip_code }}</p>
-            </div>
-            {% if has_edit_permission %}
-            <div class="edit-block">
-                <input class="edit-input" type="text" name="street_address_1" value="{{ customer.address.street_address_1 }}" maxlength="255" placeholder="Street address">
-                <input class="edit-input" type="text" name="street_address_2" value="{{ customer.address.street_address_2 }}" maxlength="255" placeholder="Address line 2">
-                <div class="row">
-                    <input class="edit-input" type="text" name="city" value="{{ customer.address.city }}" maxlength="100" placeholder="City">
-                    <input class="edit-input" type="text" name="state" value="{{ customer.address.state }}" maxlength="2" placeholder="State">
-                    <input class="edit-input" type="text" name="zip_code" value="{{ customer.address.zip_code }}" maxlength="10" placeholder="ZIP">
-                </div>
-            </div>
-            {% endif %}
-            <div class="inline-errors"></div>
-        </div>
-        {% endif %}
-
-        {% if has_edit_permission and not customer.address %}
-        <div id="customer-address-add" class="add-form" data-create-url="{% url 'customer_address_create' customer.id %}">
-            <h3>Add Address</h3>
-            <input class="edit-input" type="text" name="street_address_1" maxlength="255" placeholder="Street address">
-            <input class="edit-input" type="text" name="street_address_2" maxlength="255" placeholder="Address line 2">
-            <div class="row">
-                <input class="edit-input" type="text" name="city" maxlength="100" placeholder="City">
-                <input class="edit-input" type="text" name="state" maxlength="2" placeholder="State">
-                <input class="edit-input" type="text" name="zip_code" maxlength="10" placeholder="ZIP">
-            </div>
-            <div class="form-actions">
-                <button class="btn save-create" type="button">Save</button>
-                <button class="btn cancel-create" type="button">Cancel</button>
-            </div>
-            <div class="inline-errors"></div>
-        </div>
-        {% endif %}
-
         <div class="info-group">
             <div class="section-header">
                 <h3>Contacts</h3>

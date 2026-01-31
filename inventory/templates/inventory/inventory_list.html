@@ -56,6 +56,12 @@
                     Quantity {% if sort == 'quantity' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
                 </a>
             </th>
+            <th>
+                <a href="?sort=default_price&order={% if sort == 'default_price' and order == 'asc' %}desc{% else %}asc{% endif %}"
+                    class="sort-link">
+                    Default Price {% if sort == 'default_price' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                </a>
+            </th>
             <th>Actions</th>
         </tr>
     </thead>
@@ -76,6 +82,7 @@
                 <span class="badge badge-danger">{{ item.quantity }}</span>
                 {% endif %}
             </td>
+            <td>${{ item.default_price|floatformat:2 }}</td>
             <td>
                 {% if perms.inventory.can_edit_inventory %}
                 <a href="{% url 'inventory_update' item.pk %}" class="action-link">Edit</a>
