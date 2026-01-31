@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Customers{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'themes/default/customer.css' %}">
+{% endblock %}
+
+{% block content %}
+<h1>Customers</h1>
+
+<form method="get" id="searchForm" class="search-form">
+    <input type="text" name="search" value="{{ search }}" placeholder="Search customers by name...">
+    <button type="submit">Search</button>
+    {% if search %}<a href="{% url 'customer_list' %}" class="clear-search">Clear</a>{% endif %}
+</form>
+
+{% if has_edit_permission %}
+<div id="customer-add-form" class="add-form" data-create-url="{% url 'customer_create' %}" data-redirect-template="{% url 'customer_detail' 0 %}">
+    <h3>Add Customer</h3>
+    <input class="edit-input" type="text" name="name" maxlength="200" placeholder="Customer name">
+    <div class="form-actions">
+        <button class="btn save-create" type="button">Save</button>
+        <button class="btn cancel-create" type="button">Cancel</button>
+    </div>
+    <div class="inline-errors"></div>
+</div>
+{% endif %}
+
+{% if customers %}
+<table id="customerTable">
+    <thead>
+        <tr>
+            <th>
+                <div class="table-header-row">
+                    <span>Name</span>
+                    {% if has_edit_permission %}
+                    <button class="btn add-customer-button" type="button" data-target="#customer-add-form">Add Customer</button>
+                    {% endif %}
+                </div>
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for customer in customers %}
+        <tr class="clickable-row" onclick="window.location='{% url 'customer_detail' customer.pk %}';">
+            <td>{{ customer.name }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No customers found.</p>
+{% endif %}
+
+<script src="{% static 'js/customer_list.js' %}"></script>
+{% endblock %}

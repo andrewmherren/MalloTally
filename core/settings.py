@@ -30,6 +30,7 @@ INSTALLED_APPS = [
     "storages",
     "core",
     "inventory",
+    "customer",
 ]
 
 MIDDLEWARE = [

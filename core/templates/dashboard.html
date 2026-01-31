@@ -13,6 +13,14 @@
     </div>
     {% endif %}
 
+    {% if perms.customer.can_view_customer %}
+    <div class="dashboard-card">
+        <h2 style="margin-top: 0;">👥 Customers</h2>
+        <p>View and manage customer information and locations.</p>
+        <a href="{% url 'customer_list' %}" class="btn" style="display: inline-block;">View Customers</a>
+    </div>
+    {% endif %}
+
     {% if user.is_staff %}
     <div class="dashboard-card">
         <h2 style="margin-top: 0;">👤 Admin</h2>

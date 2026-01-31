@@ -1,0 +1,331 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}{{ customer.name }} - Customer Details{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'themes/default/customer.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="customer-detail-header">
+    <div class="editable-header" data-update-url="{% url 'customer_update' customer.id %}">
+        <h1 class="display-value">{{ customer.name }}</h1>
+        {% if has_edit_permission %}
+        <input class="edit-input" type="text" name="name" value="{{ customer.name }}" maxlength="200">
+        <div class="edit-actions">
+            <button class="icon-button edit-toggle" type="button" aria-label="Edit customer">✎</button>
+            <button class="icon-button save-action" type="button" aria-label="Save customer">💾</button>
+            <button class="icon-button cancel-action" type="button" aria-label="Cancel">✕</button>
+        </div>
+        {% endif %}
+    </div>
+    <div class="header-actions">
+        <a href="{% url 'customer_list' %}" class="back-link">← Back to Customers</a>
+        {% if has_edit_permission %}
+        <button class="icon-button delete-action" type="button" aria-label="Delete customer"
+            data-delete-url="{% url 'customer_delete' customer.id %}" data-redirect-url="{% url 'customer_list' %}">
+            🗑
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="customer-detail-container">
+    <section class="info-section">
+        <div class="section-header">
+            <h2>Customer Information</h2>
+            {% if has_edit_permission and not customer.address %}
+            <button class="add-toggle add-text-button" type="button" data-target="#customer-address-add">+ New Address</button>
+            {% endif %}
+        </div>
+
+        {% if customer.address %}
+        <div class="editable-card" data-update-url="{% url 'address_update' customer.address.id %}" data-delete-url="{% url 'customer_address_delete' customer.id %}">
+            <div class="card-actions">
+                {% if has_edit_permission %}
+                <button class="icon-button edit-toggle" type="button" aria-label="Edit address">✎</button>
+                <button class="icon-button save-action" type="button" aria-label="Save address">💾</button>
+                <button class="icon-button cancel-action" type="button" aria-label="Cancel">✕</button>
+                <button class="icon-button delete-action" type="button" aria-label="Delete address">🗑</button>
+                {% endif %}
+            </div>
+            <div class="display-block">
+                <p>{{ customer.address.street_address_1 }}{% if customer.address.street_address_2 %}<br>{{ customer.address.street_address_2 }}{% endif %}</p>
+                <p>{{ customer.address.city }}, {{ customer.address.state }} {{ customer.address.zip_code }}</p>
+            </div>
+            {% if has_edit_permission %}
+            <div class="edit-block">
+                <input class="edit-input" type="text" name="street_address_1" value="{{ customer.address.street_address_1 }}" maxlength="255" placeholder="Street address">
+                <input class="edit-input" type="text" name="street_address_2" value="{{ customer.address.street_address_2 }}" maxlength="255" placeholder="Address line 2">
+                <div class="row">
+                    <input class="edit-input" type="text" name="city" value="{{ customer.address.city }}" maxlength="100" placeholder="City">
+                    <input class="edit-input" type="text" name="state" value="{{ customer.address.state }}" maxlength="2" placeholder="State">
+                    <input class="edit-input" type="text" name="zip_code" value="{{ customer.address.zip_code }}" maxlength="10" placeholder="ZIP">
+                </div>
+            </div>
+            {% endif %}
+            <div class="inline-errors"></div>
+        </div>
+        {% endif %}
+
+        {% if has_edit_permission and not customer.address %}
+        <div id="customer-address-add" class="add-form" data-create-url="{% url 'customer_address_create' customer.id %}">
+            <h3>Add Address</h3>
+            <input class="edit-input" type="text" name="street_address_1" maxlength="255" placeholder="Street address">
+            <input class="edit-input" type="text" name="street_address_2" maxlength="255" placeholder="Address line 2">
+            <div class="row">
+                <input class="edit-input" type="text" name="city" maxlength="100" placeholder="City">
+                <input class="edit-input" type="text" name="state" maxlength="2" placeholder="State">
+                <input class="edit-input" type="text" name="zip_code" maxlength="10" placeholder="ZIP">
+            </div>
+            <div class="form-actions">
+                <button class="btn save-create" type="button">Save</button>
+                <button class="btn cancel-create" type="button">Cancel</button>
+            </div>
+            <div class="inline-errors"></div>
+        </div>
+        {% endif %}
+
+        <div class="info-group">
+            <div class="section-header">
+                <h3>Contacts</h3>
+                {% if has_edit_permission %}
+                <button class="add-toggle add-text-button" type="button" data-target="#customer-contact-add">+ New Contact</button>
+                {% endif %}
+            </div>
+            <ul class="contacts-list">
+                {% for contact in customer.contacts.all %}
+                <li class="editable-card" data-update-url="{% url 'contact_update' contact.id %}" data-delete-url="{% url 'contact_remove_from_customer' customer.id contact.id %}">
+                    <div class="card-actions">
+                        {% if has_edit_permission %}
+                        <button class="icon-button edit-toggle" type="button" aria-label="Edit contact">✎</button>
+                        <button class="icon-button save-action" type="button" aria-label="Save contact">💾</button>
+                        <button class="icon-button cancel-action" type="button" aria-label="Cancel">✕</button>
+                        <button class="icon-button delete-action" type="button" aria-label="Delete contact">🗑</button>
+                        {% endif %}
+                    </div>
+                    <div class="display-block">
+                        <strong>{{ contact.first_name }} {{ contact.last_name }}</strong>
+                        {% if contact.title %}<span class="contact-title">{{ contact.title }}</span>{% endif %}
+                        {% if contact.phone %}<br><a href="tel:{{ contact.phone }}">{{ contact.phone }}</a>{% endif %}
+                    </div>
+                    {% if has_edit_permission %}
+                    <div class="edit-block">
+                        <div class="row">
+                            <input class="edit-input" type="text" name="first_name" value="{{ contact.first_name }}" maxlength="50" placeholder="First name">
+                            <input class="edit-input" type="text" name="last_name" value="{{ contact.last_name }}" maxlength="50" placeholder="Last name">
+                        </div>
+                        <div class="row">
+                            <input class="edit-input" type="text" name="title" value="{{ contact.title }}" maxlength="50" placeholder="Title">
+                            <input class="edit-input" type="text" name="phone" value="{{ contact.phone }}" maxlength="20" placeholder="Phone (10 digits)" pattern="\d{10}" title="Enter exactly 10 digits">
+                        </div>
+                    </div>
+                    {% endif %}
+                    <div class="inline-errors"></div>
+                </li>
+                {% empty %}
+                <li class="empty-state">No contacts found.</li>
+                {% endfor %}
+            </ul>
+            {% if has_edit_permission %}
+            <div id="customer-contact-add" class="add-form" data-create-url="{% url 'customer_contact_create' customer.id %}">
+                <h3>Add Contact</h3>
+                <div class="row">
+                    <input class="edit-input" type="text" name="first_name" maxlength="50" placeholder="First name">
+                    <input class="edit-input" type="text" name="last_name" maxlength="50" placeholder="Last name">
+                </div>
+                <div class="row">
+                    <input class="edit-input" type="text" name="title" maxlength="50" placeholder="Title">
+                    <input class="edit-input" type="text" name="phone" maxlength="20" placeholder="Phone (10 digits)" pattern="\d{10}" title="Enter exactly 10 digits">
+                </div>
+                <div class="form-actions">
+                    <button class="btn save-create" type="button">Save</button>
+                    <button class="btn cancel-create" type="button">Cancel</button>
+                </div>
+                <div class="inline-errors"></div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="locations-section">
+        <div class="section-header">
+            <h2>Locations</h2>
+            {% if has_edit_permission %}
+            <button class="add-toggle add-text-button" type="button" data-target="#customer-location-add">+ New Location</button>
+            {% endif %}
+        </div>
+        <div class="accordion">
+            {% for location in customer.locations.all %}
+            <div class="accordion-item" data-location-id="{{ location.id }}">
+                <button class="accordion-header" type="button">
+                    <span id="location-title-{{ location.id }}" class="accordion-title">{{ location.name }}</span>
+                    <span class="accordion-icon">▼</span>
+                </button>
+                <div class="accordion-content">
+                    <div class="editable-card location-name-card" data-update-url="{% url 'location_update' location.id %}" data-delete-url="{% url 'customer_location_delete' customer.id location.id %}" data-title-target="location-title-{{ location.id }}">
+                        <div class="card-actions">
+                            {% if has_edit_permission %}
+                            <button class="icon-button edit-toggle" type="button" aria-label="Edit location">✎</button>
+                            <button class="icon-button save-action" type="button" aria-label="Save location">💾</button>
+                            <button class="icon-button cancel-action" type="button" aria-label="Cancel">✕</button>
+                            <button class="icon-button delete-action" type="button" aria-label="Delete location">🗑</button>
+                            {% endif %}
+                        </div>
+                        <div class="display-block">
+                            <strong class="display-value">{{ location.name }}</strong>
+                        </div>
+                        {% if has_edit_permission %}
+                        <div class="edit-block">
+                            <input class="edit-input" type="text" name="name" value="{{ location.name }}" maxlength="100" placeholder="Location name">
+                        </div>
+                        {% endif %}
+                        <div class="inline-errors"></div>
+                    </div>
+
+                    {% if location.address %}
+                    <div class="location-group editable-card" data-update-url="{% url 'address_update' location.address.id %}" data-delete-url="{% url 'location_address_delete' location.id %}">
+                        <div class="card-actions">
+                            {% if has_edit_permission %}
+                            <button class="icon-button edit-toggle" type="button" aria-label="Edit address">✎</button>
+                            <button class="icon-button save-action" type="button" aria-label="Save address">💾</button>
+                            <button class="icon-button cancel-action" type="button" aria-label="Cancel">✕</button>
+                            <button class="icon-button delete-action" type="button" aria-label="Delete address">🗑</button>
+                            {% endif %}
+                        </div>
+                        <h4>Address</h4>
+                        <div class="display-block">
+                            <p>{{ location.address.street_address_1 }}{% if location.address.street_address_2 %}<br>{{ location.address.street_address_2 }}{% endif %}</p>
+                            <p>{{ location.address.city }}, {{ location.address.state }} {{ location.address.zip_code }}</p>
+                        </div>
+                        {% if has_edit_permission %}
+                        <div class="edit-block">
+                            <input class="edit-input" type="text" name="street_address_1" value="{{ location.address.street_address_1 }}" maxlength="255" placeholder="Street address">
+                            <input class="edit-input" type="text" name="street_address_2" value="{{ location.address.street_address_2 }}" maxlength="255" placeholder="Address line 2">
+                            <div class="row">
+                                <input class="edit-input" type="text" name="city" value="{{ location.address.city }}" maxlength="100" placeholder="City">
+                                <input class="edit-input" type="text" name="state" value="{{ location.address.state }}" maxlength="2" placeholder="State">
+                                <input class="edit-input" type="text" name="zip_code" value="{{ location.address.zip_code }}" maxlength="10" placeholder="ZIP">
+                            </div>
+                        </div>
+                        {% endif %}
+                        <div class="inline-errors"></div>
+                    </div>
+                    {% elif has_edit_permission %}
+                    <div class="add-form" data-create-url="{% url 'location_address_create' location.id %}">
+                        <h4>Add Address</h4>
+                        <input class="edit-input" type="text" name="street_address_1" maxlength="255" placeholder="Street address">
+                        <input class="edit-input" type="text" name="street_address_2" maxlength="255" placeholder="Address line 2">
+                        <div class="row">
+                            <input class="edit-input" type="text" name="city" maxlength="100" placeholder="City">
+                            <input class="edit-input" type="text" name="state" maxlength="2" placeholder="State">
+                            <input class="edit-input" type="text" name="zip_code" maxlength="10" placeholder="ZIP">
+                        </div>
+                        <div class="form-actions">
+                            <button class="btn save-create" type="button">Save</button>
+                            <button class="btn cancel-create" type="button">Cancel</button>
+                        </div>
+                        <div class="inline-errors"></div>
+                    </div>
+                    {% endif %}
+
+                    <div class="location-group">
+                        <div class="section-header">
+                            <h4>Contacts</h4>
+                            {% if has_edit_permission %}
+                            <button class="add-toggle add-text-button" type="button" data-target="#location-contact-add-{{ location.id }}">+ New Contact</button>
+                            {% endif %}
+                        </div>
+                        <ul class="contacts-list">
+                            {% for contact in location.contacts.all %}
+                            <li class="editable-card" data-update-url="{% url 'contact_update' contact.id %}" data-delete-url="{% url 'contact_remove_from_location' location.id contact.id %}">
+                                <div class="card-actions">
+                                    {% if has_edit_permission %}
+                                    <button class="icon-button edit-toggle" type="button" aria-label="Edit contact">✎</button>
+                                    <button class="icon-button save-action" type="button" aria-label="Save contact">💾</button>
+                                    <button class="icon-button cancel-action" type="button" aria-label="Cancel">✕</button>
+                                    <button class="icon-button delete-action" type="button" aria-label="Delete contact">🗑</button>
+                                    {% endif %}
+                                </div>
+                                <div class="display-block">
+                                    <strong>{{ contact.first_name }} {{ contact.last_name }}</strong>
+                                    {% if contact.title %}<span class="contact-title">{{ contact.title }}</span>{% endif %}
+                                    {% if contact.phone %}<br><a href="tel:{{ contact.phone }}">{{ contact.phone }}</a>{% endif %}
+                                </div>
+                                {% if has_edit_permission %}
+                                <div class="edit-block">
+                                    <div class="row">
+                                        <input class="edit-input" type="text" name="first_name" value="{{ contact.first_name }}" maxlength="50" placeholder="First name">
+                                        <input class="edit-input" type="text" name="last_name" value="{{ contact.last_name }}" maxlength="50" placeholder="Last name">
+                                    </div>
+                                    <div class="row">
+                                        <input class="edit-input" type="text" name="title" value="{{ contact.title }}" maxlength="50" placeholder="Title">
+                                        <input class="edit-input" type="text" name="phone" value="{{ contact.phone }}" maxlength="20" placeholder="Phone (10 digits)" pattern="\d{10}" title="Enter exactly 10 digits">
+                                    </div>
+                                </div>
+                                {% endif %}
+                                <div class="inline-errors"></div>
+                            </li>
+                            {% empty %}
+                            <li class="empty-state">No contacts found.</li>
+                            {% endfor %}
+                        </ul>
+                        {% if has_edit_permission %}
+                        <div id="location-contact-add-{{ location.id }}" class="add-form" data-create-url="{% url 'location_contact_create' location.id %}">
+                            <h4>Add Contact</h4>
+                            <div class="row">
+                                <input class="edit-input" type="text" name="first_name" maxlength="50" placeholder="First name">
+                                <input class="edit-input" type="text" name="last_name" maxlength="50" placeholder="Last name">
+                            </div>
+                            <div class="row">
+                                <input class="edit-input" type="text" name="title" maxlength="50" placeholder="Title">
+                                <input class="edit-input" type="text" name="phone" maxlength="20" placeholder="Phone (10 digits)" pattern="\d{10}" title="Enter exactly 10 digits">
+                            </div>
+                            <div class="form-actions">
+                                <button class="btn save-create" type="button">Save</button>
+                                <button class="btn cancel-create" type="button">Cancel</button>
+                            </div>
+                            <div class="inline-errors"></div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="empty-state">No locations found.</div>
+            {% endfor %}
+        </div>
+
+        {% if has_edit_permission %}
+        <div id="customer-location-add" class="add-form" data-create-url="{% url 'customer_location_create' customer.id %}">
+            <h3>Add Location</h3>
+            <input class="edit-input" type="text" name="name" maxlength="100" placeholder="Location name">
+            <div class="form-actions">
+                <button class="btn save-create" type="button">Save</button>
+                <button class="btn cancel-create" type="button">Cancel</button>
+            </div>
+            <div class="inline-errors"></div>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="orders-section">
+        <h2>Orders</h2>
+        <p class="placeholder-text">Orders will be displayed here in the future.</p>
+    </section>
+</div>
+
+<script src="{% static 'js/accordion.js' %}"></script>
+<script src="{% static 'js/customer_detail.js' %}"></script>
+
+<div id="confirm-modal" class="modal-overlay" aria-hidden="true">
+    <div class="modal">
+        <h3 class="modal-title">Confirm Action</h3>
+        <p class="modal-message">Are you sure you want to proceed?</p>
+        <div class="modal-actions">
+            <button class="btn modal-cancel" type="button">Cancel</button>
+            <button class="btn modal-confirm" type="button">Confirm</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
