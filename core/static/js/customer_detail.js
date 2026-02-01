@@ -82,13 +82,13 @@ function updateDisplayFromInputs(container) {
                     title.remove();
                 }
             }
-            const phoneLink = displayBlock.querySelector("a[href^='tel:']");
-            if (phoneLink) {
+            const phoneSpan = displayBlock.querySelector(".contact-phone");
+            if (phoneSpan) {
                 if (values.phone) {
-                    phoneLink.textContent = values.phone;
-                    phoneLink.setAttribute("href", `tel:${values.phone}`);
+                    const formattedPhone = formatPhone(values.phone);
+                    phoneSpan.textContent = formattedPhone;
                 } else {
-                    phoneLink.remove();
+                    phoneSpan.remove();
                 }
             }
         }
@@ -287,10 +287,20 @@ function initAddForms() {
 
 document.addEventListener("DOMContentLoaded", () => {
     initModal();
+    formatInitialPhoneNumbers();
     initEditableCards();
     initAddForms();
     initCustomerDelete();
 });
+
+function formatInitialPhoneNumbers() {
+    document.querySelectorAll(".contact-phone").forEach((phoneSpan) => {
+        const phoneText = phoneSpan.textContent.trim();
+        if (phoneText) {
+            phoneSpan.textContent = formatPhone(phoneText);
+        }
+    });
+}
 
 function initCustomerDelete() {
     document.addEventListener("click", (event) => {

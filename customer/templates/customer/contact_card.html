@@ -1,0 +1,39 @@
+{# Reusable contact card component #}
+{# Usage: {% include "customer/contact_card.html" with contact=contact customer=customer location=location has_edit_permission=... %} #}
+{% load static %}
+<div class="contact-card editable-card" data-update-url="{% url 'contact_update' contact.id %}" data-delete-url="{% if location %}{% url 'contact_remove_from_location' location.id contact.id %}{% else %}{% url 'contact_remove_from_customer' customer.id contact.id %}{% endif %}">
+    <div class="contact-info">
+        <div class="display-block">
+            <div class="contact-name">
+                <strong>{{ contact.first_name }} {{ contact.last_name }}</strong>
+            </div>
+            {% if contact.title %}<div class="contact-title">{{ contact.title }}</div>{% endif %}
+            <div class="contact-footer">
+                {% if contact.phone %}<span class="contact-phone">{{ contact.phone }}</span>{% endif %}
+            </div>
+        </div>
+        {% if has_edit_permission %}
+        <div class="edit-block">
+            <div class="row">
+                <input class="edit-input" type="text" name="first_name" value="{{ contact.first_name }}" maxlength="50" placeholder="First name">
+                <input class="edit-input" type="text" name="last_name" value="{{ contact.last_name }}" maxlength="50" placeholder="Last name">
+            </div>
+            <div class="row">
+                <input class="edit-input" type="text" name="title" value="{{ contact.title }}" maxlength="50" placeholder="Title">
+            </div>
+            <div class="row">
+                <input class="edit-input" type="text" name="phone" value="{{ contact.phone }}" maxlength="20" placeholder="Phone (10 digits)" pattern="\d{10}" title="Enter exactly 10 digits">
+            </div>
+        </div>
+        {% endif %}
+        <div class="inline-errors"></div>
+    </div>
+    <div class="card-actions">
+        {% if has_edit_permission %}
+        <button class="btn btn-sm btn-outline-secondary edit-toggle" type="button" aria-label="Edit contact"><i class="bi bi-pencil"></i></button>
+        <button class="btn btn-sm btn-success save-action" type="button" aria-label="Save contact"><i class="bi bi-save"></i></button>
+        <button class="btn btn-sm btn-outline-secondary cancel-action" type="button" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
+        <button class="btn btn-sm btn-danger delete-action" type="button" aria-label="Delete contact"><i class="bi bi-trash"></i></button>
+        {% endif %}
+    </div>
+</div>
