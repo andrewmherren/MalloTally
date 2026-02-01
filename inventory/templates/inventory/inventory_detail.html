@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ item.sku }} - Inventory Details{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'themes/default/inventory.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="inventory-detail-header">
+    <div class="header-left">
+        <h1>{{ item.sku }}</h1>
+        <span class="info-text">{{ item.type.name }} • {{ item.grade.name }} • {{ item.color.name }} • {{ item.size.inches }}"</span>
+    </div>
+    <div class="header-actions">
+        {% if perms.audit_log.can_view_audit_log %}
+        <a href="{% url 'inventory_audit_log' item.id %}" class="btn btn-outline-secondary">
+            <i class="bi bi-journal-text"></i> Inventory Audit Log
+        </a>
+        {% endif %}
+    </div>
+</div>
+
+<div class="inventory-detail-container">
+    <div class="inventory-detail-content">
+        <!-- Main Info Section -->
+        <section class="info-section">
+            <div class="info-grid">
+                <!-- Type -->
+                <div class="info-item">
+                    <label>Type</label>
+                    <span class="info-value">{{ item.type.name }}</span>
+                </div>
+
+                <!-- Grade -->
+                <div class="info-item">
+                    <label>Grade</label>
+                    <span class="info-value">{{ item.grade.name }}</span>
+                </div>
+
+                <!-- Color -->
+                <div class="info-item">
+                    <label>Color</label>
+                    <span class="info-value">{{ item.color.name }}</span>
+                </div>
+
+                <!-- Size -->
+                <div class="info-item">
+                    <label>Size</label>
+                    <span class="info-value">{{ item.size.inches }}"</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Inventory Details Section -->
+        <section class="info-section">
+            <div class="section-header">
+                <h3>Inventory Details</h3>
+                {% if has_edit_permission %}
+                <button type="button" id="edit-toggle" class="btn btn-sm btn-outline-secondary" title="Edit inventory">
+                    <i class="bi bi-pencil"></i>
+                </button>
+                {% endif %}
+            </div>
+            <form id="inventory-edit-form" method="post" class="inventory-edit-form">
+                {% csrf_token %}
+                <div class="info-grid">
+                    <!-- Quantity -->
+                    <div class="info-item">
+                        <label for="quantity-display">Quantity on Hand</label>
+                        <div class="edit-wrapper">
+                            <span class="info-value display-value" id="quantity-display">
+                                {% if item.quantity > 50 %}
+                                <span class="badge badge-success">{{ item.quantity }}</span>
+                                {% elif item.quantity > 10 %}
+                                <span class="badge badge-warning">{{ item.quantity }}</span>
+                                {% else %}
+                                <span class="badge badge-danger">{{ item.quantity }}</span>
+                                {% endif %}
+                            </span>
+                            {% if has_edit_permission %}
+                            <input type="number" id="quantity-input" name="quantity" class="edit-input d-none" value="{{ item.quantity }}" min="0" required>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Default Price -->
+                    <div class="info-item">
+                        <label for="default_price-display">Default Price</label>
+                        <div class="edit-wrapper">
+                            <span class="info-value display-value" id="default_price-display">${{ item.default_price|floatformat:2 }}</span>
+                            {% if has_edit_permission %}
+                            <input type="number" id="default_price-input" name="default_price" class="edit-input d-none" value="{{ item.default_price }}" min="0" step="0.01" required>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Created At -->
+                    <div class="info-item">
+                        <label>Created</label>
+                        <span class="info-value">{{ item.created_at|date:"Y-m-d H:i" }}</span>
+                    </div>
+
+                    <!-- Updated At -->
+                    <div class="info-item">
+                        <label>Last Updated</label>
+                        <span class="info-value">{{ item.updated_at|date:"Y-m-d H:i" }}</span>
+                    </div>
+                </div>
+
+                {% if has_edit_permission %}
+                <div id="edit-actions" class="edit-actions d-none">
+                    <button type="submit" class="btn btn-sm btn-success">
+                        <i class="bi bi-save"></i> Save
+                    </button>
+                    <button type="button" id="cancel-edit" class="btn btn-sm btn-outline-secondary">
+                        <i class="bi bi-x-lg"></i> Cancel
+                    </button>
+                </div>
+
+                {% if saved %}
+                <div class="success-message">Changes saved successfully.</div>
+                {% endif %}
+                {% endif %}
+            </form>
+        </section>
+    </div>
+</div>
+
+<script src="{% static 'js/inventory_detail.js' %}"></script>
+{% endblock %}

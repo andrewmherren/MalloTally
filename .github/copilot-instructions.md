@@ -47,14 +47,30 @@
 - **Audit Log**: `<i class="bi bi-journal-text"></i>`
 
 ### Button Styling Consistency
-- Use the order detail button patterns for small icon actions:
-  - Edit: `btn btn-sm btn-outline-secondary`
-  - Save: `btn btn-sm btn-success`
-  - Cancel: `btn btn-sm btn-outline-secondary`
-  - Delete: `btn btn-sm btn-danger`
-- Icon-only buttons should be horizontally aligned with `display: inline-flex` and `align-items: center`.
-- **Audit Log buttons** (Order and Customer): `btn btn-outline-secondary` with the Audit Log icon
-  - Color: Light gray background (#ecf0f1) with dark text (#2c3e50) and border (#bdc3c7)
+- **Small Icon Buttons** (for inline actions like edit/delete in cards and forms):
+  - Class: `btn btn-sm btn-outline-secondary` (edit/cancel), `btn btn-sm btn-success` (save), `btn btn-sm btn-danger` (delete)
+  - Size: `padding: 0.35rem 0.6rem; font-size: 0.8rem;`
+  - Icons: Small size (`font-size: 0.9rem`) with 0.35rem gap from text
+  - Used in: Contact cards, inline form actions, edit toggles
+  - Example: `<button class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></button>`
+  
+- **Regular Buttons** (for page-level actions like submit/cancel):
+  - Class: `btn btn-outline-secondary` (cancel/action), `btn btn-success` (save), `btn btn-danger` (delete)
+  - Size: `padding: 0.6rem 1.2rem; font-size: 0.95rem;`
+  - Icons: Regular size (`font-size: 1rem`) with 0.5rem gap from text
+  - Used in: Form submissions, primary actions, large forms
+  - Example: `<button class="btn btn-success"><i class="bi bi-save"></i> Save Changes</button>`
+
+- **Color Scheme**:
+  - `btn-outline-secondary`: Light gray background (#ecf0f1), dark text (#2c3e50), light border (#bdc3c7)
+  - `btn-success`: Green background (#27ae60), white text
+  - `btn-danger`: Red background (#c0392b), white text
+  - Hover effects: Darker shade of background with shadow and slight upward transform
+
+- **Audit Log buttons** (Order, Customer, Inventory): 
+  - Class: `btn btn-outline-secondary` with Audit Log icon (`bi bi-journal-text`)
+  - Size: Regular button size (full width action buttons)
+  - Color: Light gray background (#ecf0f1) with dark text (#2c3e50)
   - Hover: Darker gray background (#d5dbdb) with darker border (#95a5a6)
 
 ### File Organization

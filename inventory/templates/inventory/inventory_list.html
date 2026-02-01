@@ -18,30 +18,80 @@
                     class="sort-link">
                     Type {% if sort == 'type__name' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
                 </a>
-                <input type="text" class="column-filter" name="type" value="{{ filters.type }}" placeholder="Filter...">
+                <div class="multiselect-wrapper">
+                    <button class="multiselect-button type-multiselect-button" type="button">
+                        <span class="multiselect-selected-text">All Types</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <div class="multiselect-menu">
+                        {% for type_item in all_types %}
+                        <label class="multiselect-option">
+                            <input type="checkbox" name="type" value="{{ type_item.name }}" {% if type_item.name in selected_types %}checked{% endif %}>
+                            <span>{{ type_item.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
             </th>
             <th>
                 <a href="?sort=grade__name&order={% if sort == 'grade__name' and order == 'asc' %}desc{% else %}asc{% endif %}"
                     class="sort-link">
                     Grade {% if sort == 'grade__name' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
                 </a>
-                <input type="text" class="column-filter" name="grade" value="{{ filters.grade }}"
-                    placeholder="Filter...">
+                <div class="multiselect-wrapper">
+                    <button class="multiselect-button grade-multiselect-button" type="button">
+                        <span class="multiselect-selected-text">All Grades</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <div class="multiselect-menu">
+                        {% for grade_item in all_grades %}
+                        <label class="multiselect-option">
+                            <input type="checkbox" name="grade" value="{{ grade_item.name }}" {% if grade_item.name in selected_grades %}checked{% endif %}>
+                            <span>{{ grade_item.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
             </th>
             <th>
                 <a href="?sort=color__name&order={% if sort == 'color__name' and order == 'asc' %}desc{% else %}asc{% endif %}"
                     class="sort-link">
                     Color {% if sort == 'color__name' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
                 </a>
-                <input type="text" class="column-filter" name="color" value="{{ filters.color }}"
-                    placeholder="Filter...">
+                <div class="multiselect-wrapper">
+                    <button class="multiselect-button color-multiselect-button" type="button">
+                        <span class="multiselect-selected-text">All Colors</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <div class="multiselect-menu">
+                        {% for color_item in all_colors %}
+                        <label class="multiselect-option">
+                            <input type="checkbox" name="color" value="{{ color_item.name }}" {% if color_item.name in selected_colors %}checked{% endif %}>
+                            <span>{{ color_item.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
             </th>
             <th>
                 <a href="?sort=size__inches&order={% if sort == 'size__inches' and order == 'asc' %}desc{% else %}asc{% endif %}"
                     class="sort-link">
                     Size {% if sort == 'size__inches' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
                 </a>
-                <input type="text" class="column-filter" name="size" value="{{ filters.size }}" placeholder="Filter...">
+                <div class="multiselect-wrapper">
+                    <button class="multiselect-button size-multiselect-button" type="button">
+                        <span class="multiselect-selected-text">All Sizes</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <div class="multiselect-menu">
+                        {% for size_item in all_sizes %}
+                        <label class="multiselect-option">
+                            <input type="checkbox" name="size" value="{{ size_item.inches }}" {% if size_item.inches|stringformat:"s" in selected_sizes %}checked{% endif %}>
+                            <span>{{ size_item.inches }}"</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
             </th>
             <th>
                 <a href="?sort=sku&order={% if sort == 'sku' and order == 'asc' %}desc{% else %}asc{% endif %}"
@@ -62,12 +112,11 @@
                     Default Price {% if sort == 'default_price' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
                 </a>
             </th>
-            <th>Actions</th>
         </tr>
     </thead>
     <tbody>
         {% for item in items %}
-        <tr>
+        <tr onclick="window.location.href='{% url 'inventory_detail' item.pk %}'" class="clickable-row">
             <td>{{ item.type.name }}</td>
             <td>{{ item.grade.name }}</td>
             <td>{{ item.color.name }}</td>
@@ -83,11 +132,6 @@
                 {% endif %}
             </td>
             <td>${{ item.default_price|floatformat:2 }}</td>
-            <td>
-                {% if perms.inventory.can_edit_inventory %}
-                <a href="{% url 'inventory_update' item.pk %}" class="action-link">Edit</a>
-                {% endif %}
-            </td>
         </tr>
         {% endfor %}
     </tbody>

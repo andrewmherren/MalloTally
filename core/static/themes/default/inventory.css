@@ -1,5 +1,6 @@
 /* Inventory Page Styles for Default Theme */
 
+/* Inventory List Table */
 #inventoryTable th {
     vertical-align: top;
     padding: 0.5rem 1rem;
@@ -21,15 +22,388 @@
 .column-filter {
     width: 100%;
     margin-top: 0.5rem;
-    padding: 0.4rem;
-    border: 1px solid #ddd;
+    padding: 0.5rem;
+    border: 1px solid #bdc3c7;
     border-radius: 4px;
     font-size: 0.85rem;
     background: #fff;
+    box-sizing: border-box;
 }
 
 .column-filter:focus {
     outline: none;
     border-color: #3498db;
     box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+/* Inventory table specific filter overrides */
+#inventoryTable .column-filter {
+    width: 100%;
+    padding: 0.5rem;
+    margin-top: 0.5rem;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    box-sizing: border-box;
+    background: #fff;
+}
+
+/* Multiselect Dropdown Styling */
+.multiselect-wrapper {
+    position: relative;
+    margin-top: 0.5rem;
+    /* Allow overflow to escape table cells */
+    overflow: visible;
+    z-index: 20;
+}
+
+.multiselect-button {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    background: #fff;
+    color: #2c3e50;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.multiselect-button:hover {
+    background: #f8f9fa;
+    border-color: #95a5a6;
+}
+
+.multiselect-button:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+.multiselect-button .bi {
+    margin-left: 0.5rem;
+    font-size: 0.75rem;
+    transition: transform 0.2s ease;
+}
+
+.multiselect-button.open .bi {
+    transform: rotate(180deg);
+}
+
+.multiselect-menu {
+    position: fixed;
+    background: #fff;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.2s ease, visibility 0.2s ease;
+    z-index: 1000;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    /* Will be positioned dynamically by JavaScript */
+    min-width: 200px;
+    visibility: hidden;
+}
+
+.multiselect-menu.open {
+    max-height: 250px;
+    overflow-y: auto;
+    visibility: visible;
+}
+
+.multiselect-option {
+    display: flex;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    font-size: 0.85rem;
+}
+
+.multiselect-option:hover {
+    background-color: #ecf0f1;
+}
+
+.multiselect-option input[type="checkbox"] {
+    margin-right: 0.5rem;
+    cursor: pointer;
+}
+
+.multiselect-option span {
+    flex: 1;
+}
+
+/* Clickable Row Styling */
+#inventoryTable tbody tr.clickable-row {
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+#inventoryTable tbody tr.clickable-row:hover {
+    background-color: #f5f5f5;
+}
+
+/* Inventory Detail Page */
+.inventory-detail-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 2rem 0;
+    border-bottom: 2px solid #e0e0e0;
+    margin-bottom: 2rem;
+}
+
+.inventory-detail-header .header-left h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 0.5rem 0;
+    color: #2c3e50;
+}
+
+.inventory-detail-header .header-left .info-text {
+    display: block;
+    color: #7f8c8d;
+    font-size: 1rem;
+}
+
+.inventory-detail-header .header-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+.inventory-detail-header .btn-link {
+    color: #3498db;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+.inventory-detail-header .btn-link:hover {
+    color: #2980b9;
+}
+
+.inventory-detail-container {
+    display: flex;
+    gap: 2rem;
+}
+
+.inventory-detail-content {
+    flex: 1;
+}
+
+.info-section {
+    background: #fff;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.info-section h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin: 0 0 1.5rem 0;
+    color: #2c3e50;
+    border-bottom: 2px solid #ecf0f1;
+    padding-bottom: 0.75rem;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 2rem;
+}
+
+.info-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.info-item label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #7f8c8d;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.5rem;
+}
+
+.info-item .info-value {
+    font-size: 1.1rem;
+    color: #2c3e50;
+    font-weight: 500;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.4rem 0.8rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    width: fit-content;
+}
+
+.badge-success {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.badge-warning {
+    background-color: #fff3cd;
+    color: #856404;
+}
+
+.badge-danger {
+    background-color: #f8d7da;
+    color: #721c24;
+}
+
+/* Edit Form */
+.edit-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #2c3e50;
+    margin-bottom: 0.5rem;
+}
+
+.form-group input {
+    padding: 0.75rem;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: border-color 0.3s ease;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+.form-actions {
+    display: flex;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.form-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.6rem 1.2rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+.form-actions .btn-success {
+    background: #27ae60;
+    color: #fff;
+}
+
+.form-actions .btn-success:hover {
+    background: #229954;
+}
+
+.form-actions .btn-outline-secondary {
+    background: #ecf0f1;
+    color: #2c3e50;
+    border: 1px solid #bdc3c7;
+}
+
+.form-actions .btn-outline-secondary:hover {
+    background: #d5dbdb;
+    border-color: #95a5a6;
+}
+
+.form-actions .bi {
+    font-size: 1rem;
+}
+
+.success-message {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+    border-radius: 4px;
+    padding: 1rem;
+    margin-top: 1rem;
+    font-weight: 500;
+}
+
+/* Section Header with Edit Icon */
+.section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+}
+
+.section-header h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #2c3e50;
+    flex: 1;
+}
+
+/* Inline Editing */
+.edit-wrapper {
+    position: relative;
+}
+
+.edit-input {
+    padding: 0.75rem;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    font-size: 1rem;
+    width: 100%;
+    transition: border-color 0.3s ease;
+}
+
+.edit-input:focus {
+    outline: none;
+    border-color: #3498db;
+    box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+}
+
+.edit-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+}
+
+.edit-actions .btn {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.8rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.edit-actions .bi {
+    font-size: 0.9rem;
+}
+
+/* Utility Classes */
+.d-none {
+    display: none !important;
 }
