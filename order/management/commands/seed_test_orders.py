@@ -44,6 +44,17 @@ class Command(BaseCommand):
         self.stdout.write("Creating 10 random test orders...")
         orders_created = 0
 
+        order_notes = [
+            'Waiting feedback from customer on 4" hickory.',
+            "Wants as much red oak as available.",
+            "Confirm lead time for engineered white oak.",
+            'Customer requested split delivery if 5" widths are delayed.',
+            "Prioritize clear grade if stock allows.",
+            "Follow up on bundled square footage totals before shipping.",
+            "Hold order until purchase order is approved.",
+            "Customer asked for samples before finalizing.",
+        ]
+
         for i in range(10):
             # Pick random location
             location = random.choice(locations)
@@ -52,7 +63,11 @@ class Command(BaseCommand):
             status = random.choice(statuses)
 
             # Create order
-            order = Order.objects.create(location=location, status=status)
+            order = Order.objects.create(
+                location=location,
+                status=status,
+                note=random.choice(order_notes) if i % 2 == 0 else "",
+            )
 
             # Add 1-5 random items to the order
             num_items = random.randint(1, min(5, len(inventory_items)))

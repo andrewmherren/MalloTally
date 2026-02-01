@@ -13,6 +13,7 @@ function onInventoryChange() {
 
     if (!inventoryId) {
         priceInput.value = '';
+        updateAddBundleTotal(0, 0);
         validateAddItemForm();
         return;
     }
@@ -26,7 +27,21 @@ function onInventoryChange() {
         priceInput.value = defaultPrice || '';
     }
 
+    const bundle = parseFloat(selectedOption.getAttribute('data-bundle')) || 0;
+    const quantity = parseInt(document.getElementById('add-quantity-input').value, 10) || 0;
+    updateAddBundleTotal(bundle, quantity);
+
     validateAddItemForm();
+}
+
+/**
+ * Update bundle/total display for add row
+ */
+function updateAddBundleTotal(bundle, quantity) {
+    const bundleTotalDisplay = document.querySelector('#add-item-row .bundle-total-display');
+    if (!bundleTotalDisplay) return;
+    const total = bundle * quantity;
+    bundleTotalDisplay.textContent = `${bundle.toFixed(1)}/${total.toFixed(1)}`;
 }
 
 /**
@@ -45,6 +60,12 @@ function validateAddItemForm() {
 
     // Enable submit button only if all fields are filled
     submitBtn.disabled = !(hasInventory && hasQuantity && hasPrice);
+
+    // Update bundle/total display
+    const selectedOption = inventorySelect.options[inventorySelect.selectedIndex];
+    const bundle = selectedOption ? parseFloat(selectedOption.getAttribute('data-bundle')) || 0 : 0;
+    const quantity = hasQuantity ? parseInt(quantityInput.value, 10) : 0;
+    updateAddBundleTotal(bundle, quantity);
 
     // Update subtotal display
     if (hasQuantity && hasPrice) {
@@ -146,6 +167,12 @@ function updateItem(itemId, data) {
         });
 }
 
+function formatBundleTotal(item) {
+    const bundle = Number(item.inventory.bundle_square_footage || 0);
+    const total = bundle * Number(item.quantity || 0);
+    return `${bundle.toFixed(1)}/${total.toFixed(1)}`;
+}
+
 function buildItemRow(item) {
     const row = document.createElement('tr');
     row.id = `item-${item.id}`;
@@ -155,7 +182,7 @@ function buildItemRow(item) {
         <td>
             <div class="item-display">
                 <div class="item-name">${item.inventory.type} - ${item.inventory.grade}</div>
-                <div class="item-variant">Color: ${item.inventory.color} Size: ${item.inventory.size}</div>
+                <div class="item-variant">Color: ${item.inventory.color} Width: ${item.inventory.width}</div>
             </div>
             ${canEditOrderItem ? `
             <div class="item-edit d-none">
@@ -170,6 +197,9 @@ function buildItemRow(item) {
             ${canEditOrderItem ? `
             <input type="number" class="qty-input edit-field d-none" value="${item.quantity}" min="1" disabled>
             ` : ''}
+        </td>
+        <td>
+            <span class="bundle-total-display">${formatBundleTotal(item)}</span>
         </td>
         <td>
             <span class="price-display">$${item.unit_price.toFixed(2)}</span>
@@ -383,6 +413,32 @@ function updateStatus() {
         .catch(error => {
             console.error('Error:', error);
             alert('An error occurred while updating the status');
+        });
+}
+
+function updateNote() {
+    const noteInput = document.getElementById('order-note-input');
+    const note = noteInput.value;
+
+    fetch(`/orders/${orderId}/note/update/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({ note: note })
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (data.ok) {
+                alert('Note updated successfully');
+            } else {
+                alert(`Error: ${data.error}`);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while updating the note');
         });
 }
 

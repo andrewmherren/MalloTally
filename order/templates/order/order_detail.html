@@ -68,6 +68,15 @@
                 </div>
             </div>
             {% endif %}
+
+            <!-- Delete Order Section -->
+            {% if perms.order.delete_order %}
+            <div class="delete-section">
+                <button class="btn btn-danger w-100" onclick="deleteOrder({{ order.id }})">
+                    <i class="bi bi-trash"></i> Delete Order
+                </button>
+            </div>
+            {% endif %}
         </aside>
 
         <!-- Right Main: Order Items -->
@@ -84,6 +93,7 @@
                                 <th style="width: 100px;">Qty</th>
                                 <th style="width: 100px;">Price</th>
                                 <th style="width: 100px;">Subtotal</th>
+                                <th style="width: 130px;">Bundle/Total</th>
                                 <th style="width: 60px;"></th>
                             </tr>
                         </thead>
@@ -94,14 +104,14 @@
                                 <td>
                                     <div class="item-display">
                                         <div class="item-name">{{ item.inventory.type.name }} - {{ item.inventory.grade.name }}</div>
-                                        <div class="item-variant">Color: {{ item.inventory.color.name }} Size: {{ item.inventory.size }}</div>
+                                        <div class="item-variant">Color: {{ item.inventory.color.name }} Width: {{ item.inventory.width }}</div>
                                     </div>
                                     {% if perms.order.change_orderitem %}
                                     <div class="item-edit d-none">
                                         <select class="form-select form-select-sm item-inventory-select" disabled>
                                             {% for inventory in available_inventory %}
                                             <option value="{{ inventory.id }}" {% if inventory.id == item.inventory.id %}selected{% endif %}>
-                                                {{ inventory.type.name }} - {{ inventory.grade.name }} - {{ inventory.color.name }} - {{ inventory.size }}
+                                                {{ inventory.type.name }} - {{ inventory.grade.name }} - {{ inventory.color.name }} - {{ inventory.width }}
                                             </option>
                                             {% endfor %}
                                         </select>
@@ -124,6 +134,11 @@
                                 </td>
                                 <td>
                                     <span class="subtotal-display">${{ item.subtotal|floatformat:2 }}</span>
+                                </td>
+                                <td>
+                                    <span class="bundle-total-display">
+                                        {{ item.inventory.bundle_square_footage|floatformat:1 }}/{{ item.total_square_footage|floatformat:1 }}
+                                    </span>
                                 </td>
                                 <td>
                                     <div class="item-actions">
@@ -149,7 +164,7 @@
                             {% endfor %}
                             {% if not order_items %}
                             <tr>
-                                <td colspan="5" class="text-center text-muted py-4">
+                                <td colspan="6" class="text-center text-muted py-4">
                                     No items in this order yet.
                                 </td>
                             </tr>
@@ -163,8 +178,8 @@
                                     <select id="add-inventory-select" class="form-select form-select-sm" onchange="onInventoryChange()">
                                         <option value="">Select an item...</option>
                                         {% for item in available_inventory %}
-                                        <option value="{{ item.id }}" data-price="{{ item.default_price }}">
-                                            {{ item.type.name }} - {{ item.grade.name }} - {{ item.color.name }} - {{ item.size }}
+                                        <option value="{{ item.id }}" data-price="{{ item.default_price }}" data-bundle="{{ item.bundle_square_footage }}">
+                                            {{ item.type.name }} - {{ item.grade.name }} - {{ item.color.name }} - {{ item.width }}
                                         </option>
                                         {% endfor %}
                                     </select>
@@ -179,6 +194,9 @@
                                 </td>
                                 <td>
                                     <span id="add-subtotal-display">$0.00</span>
+                                </td>
+                                <td>
+                                    <span class="bundle-total-display">0.0/0.0</span>
                                 </td>
                                 <td>
                                     <button class="btn btn-sm btn-success" id="add-item-submit"
@@ -196,21 +214,27 @@
                         <span class="total-label">Total:</span>
                         <span class="total-value" id="order-total-footer">${{ order.total|floatformat:2 }}</span>
                     </div>
-                    {% if perms.order.delete_order %}
-                    <div class="items-footer-actions">
-                        <button class="btn btn-danger" onclick="deleteOrder({{ order.id }})">
-                            <i class="bi bi-trash"></i> Delete Order
-                        </button>
-                    </div>
-                    {% endif %}
                 </div>
             </div>
+
+            <!-- Order Notes Section -->
+            {% if perms.order.can_edit_order %}
+            <div class="notes-section">
+                <label for="order-note-input" class="form-label">Order Notes</label>
+                <div class="notes-controls">
+                    <textarea id="order-note-input" class="form-control" rows="4" placeholder="Add notes about this order...">{{ order.note }}</textarea>
+                    <button class="btn btn-primary" onclick="updateNote()">
+                        <i class="bi bi-save"></i> Update
+                    </button>
+                </div>
+            </div>
+            {% endif %}
         </main>
     </div>
 
     <template id="inventory-options">
         {% for inventory in available_inventory %}
-        <option value="{{ inventory.id }}">{{ inventory.type.name }} - {{ inventory.grade.name }} - {{ inventory.color.name }} - {{ inventory.size }}</option>
+        <option value="{{ inventory.id }}">{{ inventory.type.name }} - {{ inventory.grade.name }} - {{ inventory.color.name }} - {{ inventory.width }}</option>
         {% endfor %}
     </template>
 </div>

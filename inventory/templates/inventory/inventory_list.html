@@ -74,20 +74,20 @@
                 </div>
             </th>
             <th>
-                <a href="?sort=size__inches&order={% if sort == 'size__inches' and order == 'asc' %}desc{% else %}asc{% endif %}"
+                <a href="?sort=width__inches&order={% if sort == 'width__inches' and order == 'asc' %}desc{% else %}asc{% endif %}"
                     class="sort-link">
-                    Size {% if sort == 'size__inches' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                    Width {% if sort == 'width__inches' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
                 </a>
                 <div class="multiselect-wrapper">
-                    <button class="multiselect-button size-multiselect-button" type="button">
-                        <span class="multiselect-selected-text">All Sizes</span>
+                    <button class="multiselect-button width-multiselect-button" type="button">
+                        <span class="multiselect-selected-text">All Widths</span>
                         <i class="bi bi-chevron-down"></i>
                     </button>
                     <div class="multiselect-menu">
-                        {% for size_item in all_sizes %}
+                        {% for width_item in all_widths %}
                         <label class="multiselect-option">
-                            <input type="checkbox" name="size" value="{{ size_item.inches }}" {% if size_item.inches|stringformat:"s" in selected_sizes %}checked{% endif %}>
-                            <span>{{ size_item.inches }}"</span>
+                            <input type="checkbox" name="width" value="{{ width_item.inches }}" {% if width_item.inches|stringformat:"s" in selected_widths %}checked{% endif %}>
+                            <span>{{ width_item.inches }}"</span>
                         </label>
                         {% endfor %}
                     </div>
@@ -120,7 +120,7 @@
             <td>{{ item.type.name }}</td>
             <td>{{ item.grade.name }}</td>
             <td>{{ item.color.name }}</td>
-            <td>{{ item.size.inches }}"</td>
+            <td>{{ item.width.inches }}"</td>
             <td><code>{{ item.sku }}</code></td>
             <td>
                 {% if item.quantity > 50 %}
@@ -136,6 +136,35 @@
         {% endfor %}
     </tbody>
 </table>
+{% if page_obj.paginator.num_pages > 1 %}
+<div class="pagination-controls">
+    <div class="page-summary">
+        Showing {{ page_obj.start_index }}-{{ page_obj.end_index }} of {{ page_obj.paginator.count }}
+    </div>
+    <form method="get" class="page-size-form">
+        {% for key, value in query_params.items %}
+        <input type="hidden" name="{{ key }}" value="{{ value }}">
+        {% endfor %}
+        <label for="inventory-page-size">Rows</label>
+        <select id="inventory-page-size" name="page_size" class="page-size-select" onchange="this.form.submit()">
+            {% for size in page_size_options %}
+            <option value="{{ size }}" {% if size == page_size %}selected{% endif %}>{{ size }}</option>
+            {% endfor %}
+        </select>
+    </form>
+    <div class="pagination-links">
+        {% if page_obj.has_previous %}
+        <a href="?page=1{% if base_query %}&{{ base_query }}{% endif %}">First</a>
+        <a href="?page={{ page_obj.previous_page_number }}{% if base_query %}&{{ base_query }}{% endif %}">Prev</a>
+        {% endif %}
+        <span class="page-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if base_query %}&{{ base_query }}{% endif %}">Next</a>
+        <a href="?page={{ page_obj.paginator.num_pages }}{% if base_query %}&{{ base_query }}{% endif %}">Last</a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
 {% else %}
 <p>No inventory items found.</p>
 {% endif %}

@@ -1,5 +1,11 @@
 // Orders List Filter Logic
 document.addEventListener('DOMContentLoaded', function () {
+    const SCROLL_KEY = 'ordersScrollY';
+    const savedScrollY = sessionStorage.getItem(SCROLL_KEY);
+    if (savedScrollY !== null) {
+        window.scrollTo(0, parseInt(savedScrollY, 10));
+        sessionStorage.removeItem(SCROLL_KEY);
+    }
     const filterInputs = document.querySelectorAll('.column-filter');
     const statusButton = document.querySelector('.status-multiselect-button');
     const statusMenu = document.querySelector('.status-multiselect-menu');
@@ -29,9 +35,21 @@ document.addEventListener('DOMContentLoaded', function () {
     // Handle status dropdown toggle
     if (statusButton) {
         statusButton.addEventListener('click', function (e) {
-            e.preventDefault();
+            e.stopPropagation();
+            const isOpen = statusMenu.classList.contains('open');
+
+            // If closing the menu, apply filters
+            if (isOpen) {
+                applyFilters();
+            }
+
             statusMenu.classList.toggle('open');
             statusButton.classList.toggle('open');
+        });
+
+        // Prevent menu from closing when clicking inside it
+        statusMenu.addEventListener('click', function (e) {
+            e.stopPropagation();
         });
     }
 
@@ -39,15 +57,20 @@ document.addEventListener('DOMContentLoaded', function () {
     statusCheckboxes.forEach(checkbox => {
         checkbox.addEventListener('change', function () {
             updateStatusButtonLabel();
-            applyFilters();
         });
     });
 
     // Close dropdown when clicking outside
     document.addEventListener('click', function (e) {
         if (statusButton && !statusButton.contains(e.target) && !statusMenu.contains(e.target)) {
+            const wasOpen = statusMenu.classList.contains('open');
             statusMenu.classList.remove('open');
             statusButton.classList.remove('open');
+
+            // Apply filters when closing via outside click
+            if (wasOpen) {
+                applyFilters();
+            }
         }
     });
 
@@ -65,7 +88,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function applyFilters() {
+        sessionStorage.setItem(SCROLL_KEY, window.scrollY.toString());
         const params = new URLSearchParams();
+        const currentUrl = new URL(window.location.href);
 
         // Get sort and order parameters
         const sortLink = document.querySelector('.sort-link');
@@ -75,6 +100,11 @@ document.addEventListener('DOMContentLoaded', function () {
             const order = url.searchParams.get('order');
             if (sort) params.append('sort', sort);
             if (order) params.append('order', order);
+        }
+
+        const pageSize = currentUrl.searchParams.get('page_size');
+        if (pageSize) {
+            params.append('page_size', pageSize);
         }
 
         // Get text filter values

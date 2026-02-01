@@ -2,6 +2,12 @@
 
 document.addEventListener('DOMContentLoaded', function () {
     // Handle text filters
+    const SCROLL_KEY = 'inventoryScrollY';
+    const savedScrollY = sessionStorage.getItem(SCROLL_KEY);
+    if (savedScrollY !== null) {
+        window.scrollTo(0, parseInt(savedScrollY, 10));
+        sessionStorage.removeItem(SCROLL_KEY);
+    }
     const filters = document.querySelectorAll('.column-filter');
     let filterTimeout;
 
@@ -41,12 +47,26 @@ document.addEventListener('DOMContentLoaded', function () {
         button.addEventListener('click', (e) => {
             e.stopPropagation();
             const isOpen = menu.classList.contains('open');
+
+            // If closing the menu, apply filters
+            if (isOpen) {
+                applyFilters();
+            }
+
             closeAllMenus();
             if (!isOpen) {
                 positionMenu();
                 menu.classList.add('open');
                 button.classList.add('open');
             }
+        });
+
+        // Prevent menu from closing when clicking inside it
+        menu.addEventListener('click', (e) => {
+            e.stopPropagation();
+        });
+        menu.addEventListener('mousedown', (e) => {
+            e.stopPropagation();
         });
 
         // Reposition on scroll
@@ -58,9 +78,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         // Handle checkbox changes
         checkboxes.forEach(checkbox => {
+            checkbox.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
             checkbox.addEventListener('change', () => {
                 updateMultiselectLabel(button, checkboxes);
-                applyFilters();
             });
         });
 
@@ -69,7 +91,13 @@ document.addEventListener('DOMContentLoaded', function () {
     });
 
     // Close menus when clicking outside
-    document.addEventListener('click', closeAllMenus);
+    document.addEventListener('click', () => {
+        const hadOpenMenu = document.querySelector('.multiselect-menu.open') !== null;
+        closeAllMenus();
+        if (hadOpenMenu) {
+            applyFilters();
+        }
+    });
 
     function closeAllMenus() {
         document.querySelectorAll('.multiselect-menu').forEach(menu => {
@@ -96,7 +124,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function applyFilters() {
+        sessionStorage.setItem(SCROLL_KEY, window.scrollY.toString());
         const url = new URL(window.location);
+        url.searchParams.delete('page');
 
         // Apply text filters
         filters.forEach(filter => {

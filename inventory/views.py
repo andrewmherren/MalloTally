@@ -1,24 +1,25 @@
 from auditlog.models import LogEntry
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.contenttypes.models import ContentType
+from django.core.paginator import Paginator
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, render
 
 from order.models import OrderItem
 
-from .models import Color, Grade, Inventory, Size, Type
+from .models import Color, Grade, Inventory, Type, Width
 
 
 @login_required
 @permission_required("inventory.can_view_inventory", raise_exception=True)
 def inventory_list(request):
-    items = Inventory.objects.select_related("type", "grade", "color", "size").all()
+    items = Inventory.objects.select_related("type", "grade", "color", "width").all()
 
     # Get filter parameters
     type_filter = request.GET.get("type", "")
     grade_filter = request.GET.get("grade", "")
     color_filter = request.GET.get("color", "")
-    size_filter = request.GET.get("size", "")
+    width_filter = request.GET.get("width", "")
     sku_filter = request.GET.get("sku", "")
 
     # Apply filters
@@ -31,9 +32,9 @@ def inventory_list(request):
     if color_filter:
         color_names = [c.strip() for c in color_filter.split(",") if c.strip()]
         items = items.filter(color__name__in=color_names)
-    if size_filter:
-        size_inches = [s.strip() for s in size_filter.split(",") if s.strip()]
-        items = items.filter(size__inches__in=size_inches)
+    if width_filter:
+        width_inches = [s.strip() for s in width_filter.split(",") if s.strip()]
+        items = items.filter(width__inches__in=width_inches)
     if sku_filter:
         items = items.filter(sku__icontains=sku_filter)
 
@@ -46,11 +47,32 @@ def inventory_list(request):
         sort_by = f"-{sort_by}"
     items = items.order_by(sort_by)
 
+    # Pagination
+    page_size_options = [25, 50, 100]
+    try:
+        page_size = int(request.GET.get("page_size", page_size_options[0]))
+    except (TypeError, ValueError):
+        page_size = page_size_options[0]
+    if page_size not in page_size_options:
+        page_size = page_size_options[0]
+
+    paginator = Paginator(items, page_size)
+    page_number = request.GET.get("page")
+    items_page = paginator.get_page(page_number)
+
+    base_query = request.GET.copy()
+    base_query.pop("page", None)
+    base_query_string = base_query.urlencode()
+
+    query_params = request.GET.copy()
+    query_params.pop("page", None)
+    query_params.pop("page_size", None)
+
     # Get all available options for multiselect
     all_types = Type.objects.all().order_by("name")
     all_grades = Grade.objects.all().order_by("name")
     all_colors = Color.objects.all().order_by("name")
-    all_sizes = Size.objects.all().order_by("inches")
+    all_widths = Width.objects.all().order_by("inches")
 
     # Parse selected values - default to all options if not filtered
     selected_types = (
@@ -68,29 +90,35 @@ def inventory_list(request):
         if color_filter
         else [c.name for c in all_colors]
     )
-    selected_sizes = (
-        [s.strip() for s in size_filter.split(",") if s.strip()]
-        if size_filter
-        else [s.inches for s in all_sizes]
+    selected_widths = (
+        [s.strip() for s in width_filter.split(",") if s.strip()]
+        if width_filter
+        else [w.inches for w in all_widths]
     )
 
     context = {
-        "items": items,
+        "items": items_page,
+        "page_obj": items_page,
+        "paginator": paginator,
+        "page_size": page_size,
+        "page_size_options": page_size_options,
+        "base_query": base_query_string,
+        "query_params": query_params,
         "filters": {
             "type": type_filter,
             "grade": grade_filter,
             "color": color_filter,
-            "size": size_filter,
+            "width": width_filter,
             "sku": sku_filter,
         },
         "all_types": all_types,
         "all_grades": all_grades,
         "all_colors": all_colors,
-        "all_sizes": all_sizes,
+        "all_widths": all_widths,
         "selected_types": selected_types,
         "selected_grades": selected_grades,
         "selected_colors": selected_colors,
-        "selected_sizes": selected_sizes,
+        "selected_widths": selected_widths,
         "sort": request.GET.get("sort", "type__name"),
         "order": order,
     }
@@ -105,9 +133,16 @@ def inventory_detail(request, pk):
     item = get_object_or_404(Inventory, pk=pk)
     has_edit_permission = request.user.has_perm("inventory.can_edit_inventory")
 
+    order_items = (
+        OrderItem.objects.select_related("order__location__customer", "order__status")
+        .filter(inventory=item, order__is_active=True)
+        .order_by("-order__updated_at")
+    )
+
     context = {
         "item": item,
         "has_edit_permission": has_edit_permission,
+        "order_items": order_items,
     }
 
     return render(request, "inventory/inventory_detail.html", context)

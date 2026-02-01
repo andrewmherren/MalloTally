@@ -245,6 +245,67 @@
     font-size: 0.9rem;
 }
 
+/* Delete Section */
+.delete-section {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.delete-section .btn {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+/* Notes Section */
+.notes-section {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    margin-top: 2rem;
+}
+
+.notes-section .form-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #666;
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+}
+
+.notes-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.notes-section .form-control {
+    padding: 0.75rem;
+    font-size: 0.95rem;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    resize: vertical;
+    font-family: inherit;
+}
+
+.notes-section .form-control:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.notes-section .btn {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+}
+
 /* Main Content Area */
 .order-main {
     min-width: 0;

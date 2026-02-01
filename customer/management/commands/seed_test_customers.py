@@ -13,6 +13,7 @@ class Command(BaseCommand):
         companies = [
             {
                 "name": "Acme Construction",
+                "note": "Notify John Smith when order ships; prefers morning delivery windows.",
                 "contacts": [
                     {
                         "first_name": "John",
@@ -30,6 +31,7 @@ class Command(BaseCommand):
             },
             {
                 "name": "BuildRight Inc",
+                "note": "Route invoices to Michael Brown; call ahead for dock access.",
                 "contacts": [
                     {
                         "first_name": "Michael",
@@ -41,6 +43,7 @@ class Command(BaseCommand):
             },
             {
                 "name": "Quality Builders",
+                "note": "Notify Emily Davis on shipment; prefers red oak and white oak availability updates.",
                 "contacts": [
                     {
                         "first_name": "Emily",
@@ -58,6 +61,7 @@ class Command(BaseCommand):
             },
             {
                 "name": "Premier Contracting",
+                "note": "Requires purchase order on all shipments; notify James Wilson.",
                 "contacts": [
                     {
                         "first_name": "James",
@@ -69,6 +73,7 @@ class Command(BaseCommand):
             },
             {
                 "name": "Elite Flooring Solutions",
+                "note": "Prefers engineered white oak; alert Lisa Anderson for lead time changes.",
                 "contacts": [
                     {
                         "first_name": "Lisa",
@@ -86,6 +91,7 @@ class Command(BaseCommand):
             },
             {
                 "name": "Coastal Construction Group",
+                "note": "Schedule deliveries after 9am; contact Jennifer Martinez for shipment confirmations.",
                 "contacts": [
                     {
                         "first_name": "Jennifer",
@@ -97,6 +103,7 @@ class Command(BaseCommand):
             },
             {
                 "name": "Heritage Lumber Co",
+                "note": "Wants weekly inventory updates; notify Patricia Garcia for backorders.",
                 "contacts": [
                     {
                         "first_name": "William",
@@ -114,6 +121,7 @@ class Command(BaseCommand):
             },
             {
                 "name": "Modern Renovations",
+                "note": 'Notify Christopher Lee when order ships; prefers 4" solid hickory if available.',
                 "contacts": [
                     {
                         "first_name": "Christopher",
@@ -125,6 +133,7 @@ class Command(BaseCommand):
             },
             {
                 "name": "Sustainable Building Partners",
+                "note": "Requires FSC documentation; call Amanda White on shipment day.",
                 "contacts": [
                     {
                         "first_name": "Amanda",
@@ -142,6 +151,7 @@ class Command(BaseCommand):
             },
             {
                 "name": "Metropolitan Contracting",
+                "note": "Notify Daniel Martin for all deliveries; prefers bundled square footage details.",
                 "contacts": [
                     {
                         "first_name": "Daniel",
@@ -232,7 +242,9 @@ class Command(BaseCommand):
         self.stdout.write("Creating customers with locations...")
         for i, company in enumerate(companies):
             # Create customer
-            customer = Customer.objects.create(name=company["name"])
+            customer = Customer.objects.create(
+                name=company["name"], note=company.get("note", "")
+            )
 
             # Determine number of locations: first 5 get 1, rest get 2-3
             num_locations = 1 if i < 5 else (2 if i % 2 == 0 else 3)

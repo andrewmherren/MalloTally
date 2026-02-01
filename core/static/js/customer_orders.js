@@ -1,5 +1,11 @@
 // Customer Orders Filter and Sort Logic
 document.addEventListener('DOMContentLoaded', function () {
+    const SCROLL_KEY = 'customerOrdersScrollY';
+    const savedScrollY = sessionStorage.getItem(SCROLL_KEY);
+    if (savedScrollY !== null) {
+        window.scrollTo(0, parseInt(savedScrollY, 10));
+        sessionStorage.removeItem(SCROLL_KEY);
+    }
     const filterInputs = document.querySelectorAll('.orders-filter');
     const statusButton = document.querySelector('.orders-status-button');
     const statusMenu = document.querySelector('.orders-status-menu');
@@ -39,9 +45,19 @@ document.addEventListener('DOMContentLoaded', function () {
     // Handle status dropdown toggle
     if (statusButton) {
         statusButton.addEventListener('click', function (e) {
-            e.preventDefault();
+            e.stopPropagation();
+            const isOpen = statusMenu.classList.contains('open');
+
+            if (isOpen) {
+                applyFilters();
+            }
+
             statusMenu.classList.toggle('open');
             statusButton.classList.toggle('open');
+        });
+
+        statusMenu.addEventListener('click', function (e) {
+            e.stopPropagation();
         });
     }
 
@@ -49,15 +65,19 @@ document.addEventListener('DOMContentLoaded', function () {
     statusCheckboxes.forEach(checkbox => {
         checkbox.addEventListener('change', function () {
             updateStatusButtonLabel();
-            applyFilters();
         });
     });
 
     // Close dropdown when clicking outside
     document.addEventListener('click', function (e) {
         if (statusButton && !statusButton.contains(e.target) && !statusMenu.contains(e.target)) {
+            const wasOpen = statusMenu.classList.contains('open');
             statusMenu.classList.remove('open');
             statusButton.classList.remove('open');
+
+            if (wasOpen) {
+                applyFilters();
+            }
         }
     });
 
@@ -75,6 +95,7 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     function applyFilters() {
+        sessionStorage.setItem(SCROLL_KEY, window.scrollY.toString());
         const params = new URLSearchParams();
 
         // Get sort and order parameters from the current URL
@@ -84,6 +105,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
         params.append('orders_sort', ordersSort);
         params.append('orders_order', ordersOrder);
+
+        const pageSize = currentUrl.searchParams.get('page_size');
+        if (pageSize) {
+            params.append('page_size', pageSize);
+        }
 
         // Get text filter value
         const orderIdInput = document.querySelector('input[name="order_id"]');

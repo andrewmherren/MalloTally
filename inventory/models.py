@@ -9,7 +9,7 @@ class Type(models.Model):
 
 
 class Grade(models.Model):
-    name = models.CharField(max_length=10, unique=True)
+    name = models.CharField(max_length=50, unique=True)
 
     def __str__(self):
         return self.name
@@ -22,11 +22,12 @@ class Color(models.Model):
         return self.name
 
 
-class Size(models.Model):
-    inches = models.PositiveIntegerField(unique=True)
+class Width(models.Model):
+    inches = models.DecimalField(max_digits=5, decimal_places=2, unique=True)
 
     def __str__(self):
-        return f'{self.inches}"'
+        value = f"{self.inches:.2f}".rstrip("0").rstrip(".")
+        return f'{value}"'
 
 
 # Bridge tables to define valid attribute combinations per type
@@ -60,41 +61,46 @@ class TypeColor(models.Model):
         return f"{self.type} - {self.color}"
 
 
-class TypeSize(models.Model):
-    """Defines which sizes are valid for each inventory type"""
+class TypeWidth(models.Model):
+    """Defines which widths are valid for each inventory type"""
 
-    type = models.ForeignKey(Type, on_delete=models.CASCADE, related_name="valid_sizes")
-    size = models.ForeignKey(Size, on_delete=models.CASCADE)
+    type = models.ForeignKey(
+        Type, on_delete=models.CASCADE, related_name="valid_widths"
+    )
+    width = models.ForeignKey(Width, on_delete=models.CASCADE)
 
     class Meta:
-        unique_together = ("type", "size")
+        unique_together = ("type", "width")
 
     def __str__(self):
-        return f"{self.type} - {self.size}"
+        return f"{self.type} - {self.width}"
 
 
 class Inventory(models.Model):
     type = models.ForeignKey(Type, on_delete=models.PROTECT)
     grade = models.ForeignKey(Grade, on_delete=models.PROTECT)
     color = models.ForeignKey(Color, on_delete=models.PROTECT)
-    size = models.ForeignKey(Size, on_delete=models.PROTECT)
+    width = models.ForeignKey(Width, on_delete=models.PROTECT)
 
     quantity = models.PositiveIntegerField(default=0)
     sku = models.CharField(max_length=100, unique=True)
     default_price = models.DecimalField(max_digits=10, decimal_places=2, default=0.00)
+    bundle_square_footage = models.DecimalField(
+        max_digits=10, decimal_places=2, default=0.00
+    )
     is_active = models.BooleanField(default=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.type} {self.grade} {self.color} {self.size}"
+        return f"{self.type} {self.grade} {self.color} {self.width}"
 
     def get_display_name(self):
         """Get a formatted display name for the inventory item"""
         return f"{self.type.name} {self.grade.name}"
 
     def clean(self):
-        """Validate that grade, color, and size are valid for this type"""
+        """Validate that grade, color, and width are valid for this type"""
         from django.core.exceptions import ValidationError
 
         errors = {}
@@ -107,9 +113,9 @@ class Inventory(models.Model):
         if not self.type.valid_colors.filter(color=self.color).exists():
             errors["color"] = f"{self.color} is not valid for {self.type}"
 
-        # Check if size is valid for this type
-        if not self.type.valid_sizes.filter(size=self.size).exists():
-            errors["size"] = f"{self.size} is not valid for {self.type}"
+        # Check if width is valid for this type
+        if not self.type.valid_widths.filter(width=self.width).exists():
+            errors["width"] = f"{self.width} is not valid for {self.type}"
 
         if errors:
             raise ValidationError(errors)

@@ -71,6 +71,7 @@ class Customer(models.Model):
     """Customer with locations (for shipping) and contacts"""
 
     name = models.CharField(max_length=200)
+    note = models.TextField(blank=True, default="")
     is_active = models.BooleanField(default=True)
     contacts = models.ManyToManyField(Contact, blank=True, related_name="customers")
 

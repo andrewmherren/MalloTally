@@ -6,7 +6,16 @@ from django.test import TestCase
 from customer.models import Address, Customer, Location
 from order.models import Order, OrderItem, OrderStatus
 
-from .models import Color, Grade, Inventory, Size, Type, TypeColor, TypeGrade, TypeSize
+from .models import (
+    Color,
+    Grade,
+    Inventory,
+    Type,
+    TypeColor,
+    TypeGrade,
+    TypeWidth,
+    Width,
+)
 
 User = get_user_model()
 
@@ -17,22 +26,22 @@ class InventoryModelTests(TestCase):
     def setUp(self):
         """Create test data"""
         self.type = Type.objects.create(name="Lumber")
-        self.grade = Grade.objects.create(name="2x4")
+        self.grade = Grade.objects.create(name="Premier")
         self.color = Color.objects.create(name="Natural")
-        self.size = Size.objects.create(inches=8)
+        self.width = Width.objects.create(inches=Decimal("4.00"))
 
         # Create bridge table entries to make them valid combinations
         TypeGrade.objects.create(type=self.type, grade=self.grade)
         TypeColor.objects.create(type=self.type, color=self.color)
-        TypeSize.objects.create(type=self.type, size=self.size)
+        TypeWidth.objects.create(type=self.type, width=self.width)
 
         self.inventory = Inventory.objects.create(
             type=self.type,
             grade=self.grade,
             color=self.color,
-            size=self.size,
+            width=self.width,
             quantity=100,
-            sku="LUMBER-2x4-NAT-8",
+            sku="LUMBER-PREMIER-NAT-4",
             default_price=Decimal("25.50"),
             is_active=True,
         )
@@ -45,12 +54,12 @@ class InventoryModelTests(TestCase):
 
     def test_inventory_string_representation(self):
         """Test inventory __str__ method"""
-        expected = 'Lumber 2x4 Natural 8"'
+        expected = 'Lumber Premier Natural 4"'
         self.assertEqual(str(self.inventory), expected)
 
     def test_inventory_display_name(self):
         """Test inventory get_display_name method"""
-        expected = "Lumber 2x4"
+        expected = "Lumber Premier"
         self.assertEqual(self.inventory.get_display_name(), expected)
 
     def test_inventory_default_values(self):
@@ -59,7 +68,7 @@ class InventoryModelTests(TestCase):
             type=self.type,
             grade=self.grade,
             color=self.color,
-            size=self.size,
+            width=self.width,
             sku="TEST-SKU",
         )
         self.assertEqual(inventory.quantity, 0)
@@ -73,22 +82,22 @@ class InventorySoftDeleteTests(TestCase):
     def setUp(self):
         """Create test data"""
         self.type = Type.objects.create(name="Lumber")
-        self.grade = Grade.objects.create(name="2x4")
+        self.grade = Grade.objects.create(name="Premier")
         self.color = Color.objects.create(name="Natural")
-        self.size = Size.objects.create(inches=8)
+        self.width = Width.objects.create(inches=Decimal("4.00"))
 
         # Create bridge table entries to make them valid combinations
         TypeGrade.objects.create(type=self.type, grade=self.grade)
         TypeColor.objects.create(type=self.type, color=self.color)
-        TypeSize.objects.create(type=self.type, size=self.size)
+        TypeWidth.objects.create(type=self.type, width=self.width)
 
         self.inventory = Inventory.objects.create(
             type=self.type,
             grade=self.grade,
             color=self.color,
-            size=self.size,
+            width=self.width,
             quantity=100,
-            sku="LUMBER-2x4-NAT-8",
+            sku="LUMBER-PREMIER-NAT-4",
             default_price=Decimal("25.50"),
             is_active=True,
         )
@@ -159,22 +168,22 @@ class InventoryOrderQuantityTests(TestCase):
         """Create test data"""
         # Create inventory
         self.type = Type.objects.create(name="Lumber")
-        self.grade = Grade.objects.create(name="2x4")
+        self.grade = Grade.objects.create(name="Premier")
         self.color = Color.objects.create(name="Natural")
-        self.size = Size.objects.create(inches=8)
+        self.width = Width.objects.create(inches=Decimal("4.00"))
 
         # Create bridge table entries to make them valid combinations
         TypeGrade.objects.create(type=self.type, grade=self.grade)
         TypeColor.objects.create(type=self.type, color=self.color)
-        TypeSize.objects.create(type=self.type, size=self.size)
+        TypeWidth.objects.create(type=self.type, width=self.width)
 
         self.inventory = Inventory.objects.create(
             type=self.type,
             grade=self.grade,
             color=self.color,
-            size=self.size,
+            width=self.width,
             quantity=100,
-            sku="LUMBER-2x4-NAT-8",
+            sku="LUMBER-PREMIER-NAT-4",
             default_price=Decimal("25.50"),
             is_active=True,
         )
@@ -285,16 +294,16 @@ class InventoryOrderQuantityTests(TestCase):
         )
 
         # Create another inventory for second item
-        grade2 = Grade.objects.create(name="2x6")
+        grade2 = Grade.objects.create(name="Traditional")
         TypeGrade.objects.create(type=self.type, grade=grade2)
 
         inventory2 = Inventory.objects.create(
             type=self.type,
             grade=grade2,
             color=self.color,
-            size=self.size,
+            width=self.width,
             quantity=50,
-            sku="LUMBER-2x6-NAT-8",
+            sku="LUMBER-TRADITIONAL-NAT-4",
             default_price=Decimal("35.00"),
             is_active=True,
         )
@@ -349,22 +358,22 @@ class InventoryOrderWorkflowTests(TestCase):
         """Create test data"""
         # Create inventory
         self.type = Type.objects.create(name="Lumber")
-        self.grade = Grade.objects.create(name="2x4")
+        self.grade = Grade.objects.create(name="Premier")
         self.color = Color.objects.create(name="Natural")
-        self.size = Size.objects.create(inches=8)
+        self.width = Width.objects.create(inches=Decimal("4.00"))
 
         # Create bridge table entries to make them valid combinations
         TypeGrade.objects.create(type=self.type, grade=self.grade)
         TypeColor.objects.create(type=self.type, color=self.color)
-        TypeSize.objects.create(type=self.type, size=self.size)
+        TypeWidth.objects.create(type=self.type, width=self.width)
 
         self.inventory = Inventory.objects.create(
             type=self.type,
             grade=self.grade,
             color=self.color,
-            size=self.size,
+            width=self.width,
             quantity=100,
-            sku="LUMBER-2x4-NAT-8",
+            sku="LUMBER-PREMIER-NAT-4",
             default_price=Decimal("25.50"),
             is_active=True,
         )
@@ -450,11 +459,11 @@ class InventoryOrderWorkflowTests(TestCase):
         self.assertEqual(order.status, self.confirmed_status)
 
     def test_inventory_type_relationships(self):
-        """Test that inventory maintains proper relationships with type, grade, color, size"""
+        """Test that inventory maintains proper relationships with type, grade, color, width"""
         self.assertEqual(self.inventory.type, self.type)
         self.assertEqual(self.inventory.grade, self.grade)
         self.assertEqual(self.inventory.color, self.color)
-        self.assertEqual(self.inventory.size, self.size)
+        self.assertEqual(self.inventory.width, self.width)
 
     def test_order_customer_property(self):
         """Test that order can access customer through location"""

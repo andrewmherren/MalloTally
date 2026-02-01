@@ -65,16 +65,17 @@
                     </div>
                     {% endif %}
                 </div>
-                {% if has_edit_permission %}
-                <div class="customer-delete-section">
-                    <button class="btn btn-lg btn-danger delete-action customer-delete-button" type="button" aria-label="Delete customer"
-                        data-delete-url="{% url 'customer_delete' customer.id %}" data-redirect-url="{% url 'customer_list' %}">
-                        <i class="bi bi-trash"></i>
-                        Delete Customer
-                    </button>
-                </div>
-                {% endif %}
             </section>
+
+            <!-- Delete Customer Section -->
+            {% if has_edit_permission %}
+            <section class="delete-section">
+                <button class="btn btn-danger w-100 delete-action customer-delete-button" type="button" aria-label="Delete customer"
+                    data-delete-url="{% url 'customer_delete' customer.id %}" data-redirect-url="{% url 'customer_list' %}">
+                    <i class="bi bi-trash"></i> Delete Customer
+                </button>
+            </section>
+            {% endif %}
         </aside>
 
         <main class="customer-main">
@@ -222,6 +223,19 @@
         {% endif %}
     </section>
 
+            <!-- Customer Notes Section -->
+            {% if has_edit_permission %}
+            <section class="notes-section">
+                <label for="customer-note-input" class="form-label">Customer Notes</label>
+                <div class="notes-controls">
+                    <textarea id="customer-note-input" class="form-control" rows="4" placeholder="Add notes about this customer...">{{ customer.note }}</textarea>
+                    <button class="btn btn-primary" onclick="updateCustomerNote()">
+                        <i class="bi bi-save"></i> Update
+                    </button>
+                </div>
+            </section>
+            {% endif %}
+
             <section class="orders-section">
                 <h2>Orders</h2>
                 {% if customer_orders %}
@@ -308,6 +322,36 @@
 <script src="{% static 'js/accordion.js' %}"></script>
 <script src="{% static 'js/customer_detail.js' %}"></script>
 <script src="{% static 'js/customer_orders.js' %}"></script>
+<script>
+const customerId = {{ customer.id }};
+const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+
+function updateCustomerNote() {
+    const noteInput = document.getElementById('customer-note-input');
+    const note = noteInput.value;
+
+    fetch(`/customers/${customerId}/note/update/`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': csrfToken
+        },
+        body: JSON.stringify({ note: note })
+    })
+        .then(response => response.json())
+        .then(data => {
+            if (data.ok) {
+                alert('Note updated successfully');
+            } else {
+                alert(`Error: ${data.error}`);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while updating the note');
+        });
+}
+</script>
 
 <div id="confirm-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal">

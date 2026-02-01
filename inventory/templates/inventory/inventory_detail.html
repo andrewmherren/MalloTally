@@ -11,7 +11,7 @@
 <div class="inventory-detail-header">
     <div class="header-left">
         <h1>{{ item.sku }}</h1>
-        <span class="info-text">{{ item.type.name }} • {{ item.grade.name }} • {{ item.color.name }} • {{ item.size.inches }}"</span>
+        <span class="info-text">{{ item.type.name }} • {{ item.grade.name }} • {{ item.color.name }} • {{ item.width.inches }}"</span>
     </div>
     <div class="header-actions">
         {% if perms.audit_log.can_view_audit_log %}
@@ -45,10 +45,16 @@
                     <span class="info-value">{{ item.color.name }}</span>
                 </div>
 
-                <!-- Size -->
+                <!-- Width -->
                 <div class="info-item">
-                    <label>Size</label>
-                    <span class="info-value">{{ item.size.inches }}"</span>
+                    <label>Width</label>
+                    <span class="info-value">{{ item.width.inches }}"</span>
+                </div>
+
+                <!-- Bundle Square Footage -->
+                <div class="info-item">
+                    <label>Bundle Square Footage</label>
+                    <span class="info-value">{{ item.bundle_square_footage|floatformat:2 }}</span>
                 </div>
             </div>
         </section>
@@ -124,6 +130,45 @@
                 {% endif %}
                 {% endif %}
             </form>
+        </section>
+
+        <!-- Order History Section -->
+        <section class="info-section">
+            <div class="section-header">
+                <h3>Order History</h3>
+            </div>
+            {% if order_items %}
+            <div class="history-table-wrapper">
+                <table class="history-table">
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th style="width: 140px;">Order Quantity</th>
+                            <th style="width: 160px;">Square Footage</th>
+                            <th style="width: 140px;">Total Price</th>
+                            <th style="width: 140px;">Status</th>
+                            <th style="width: 160px;">Updated</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order_item in order_items %}
+                        <tr class="history-row" onclick="window.location='{% url 'order_detail' order_item.order.id %}'">
+                            <td>{{ order_item.order.location.customer.name }}</td>
+                            <td>{{ order_item.quantity }}</td>
+                            <td>{{ order_item.total_square_footage|floatformat:1 }}</td>
+                            <td>${{ order_item.subtotal|floatformat:2 }}</td>
+                            <td>
+                                <span class="badge bg-{{ order_item.order.status.name|lower }}">{{ order_item.order.status.name }}</span>
+                            </td>
+                            <td>{{ order_item.order.updated_at|date:"M d, Y" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <p class="empty-state">No orders found for this inventory item.</p>
+            {% endif %}
         </section>
     </div>
 </div>

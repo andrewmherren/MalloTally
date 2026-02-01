@@ -67,6 +67,22 @@ docker compose restart web
 
 ---
 
+## Tests
+
+Run the full test suite:
+
+```bash
+docker compose exec web python manage.py test
+```
+
+Run a single app's tests (example: orders):
+
+```bash
+docker compose exec web python manage.py test order.tests
+```
+
+---
+
 ## Reset Environment
 
 To completely reset (removes database + MinIO storage + static files):

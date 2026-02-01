@@ -355,6 +355,24 @@
     gap: 1rem;
 }
 
+.editable-header .edit-actions {
+    display: flex;
+}
+
+.editable-header .edit-actions .save-action,
+.editable-header .edit-actions .cancel-action {
+    display: none;
+}
+
+.editable-header.edit-mode .edit-actions .edit-toggle {
+    display: none;
+}
+
+.editable-header.edit-mode .edit-actions .save-action,
+.editable-header.edit-mode .edit-actions .cancel-action {
+    display: inline-flex;
+}
+
 .editable-header .edit-input {
     display: none;
     font-size: 1.75rem;
@@ -878,4 +896,117 @@
     .address-block {
         padding: 0.75rem;
     }
+}
+
+/* Notes Section */
+.notes-section {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    margin-bottom: 2rem;
+}
+
+.notes-section .form-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #666;
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+    display: block;
+}
+
+.notes-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+}
+
+.notes-section .form-control {
+    padding: 0.75rem;
+    font-size: 0.95rem;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    resize: vertical;
+    font-family: inherit;
+    width: 100%;
+}
+
+.notes-section .form-control:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.notes-section .btn {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+/* Delete Section in Sidebar */
+.delete-section {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 1.5rem;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.delete-section .btn {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9rem;
+}
+
+/* Pagination Controls */
+.pagination-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.5rem;
+    padding: 1rem 0;
+    border-top: 1px solid #dee2e6;
+}
+
+.page-summary {
+    color: #555;
+    font-size: 0.9rem;
+}
+
+.page-size-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.page-size-select {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    font-size: 0.9rem;
+}
+
+.pagination-links {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.pagination-links a {
+    color: #3498db;
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.pagination-links a:hover {
+    text-decoration: underline;
+}
+
+.page-info {
+    color: #2c3e50;
+    font-weight: 600;
 }

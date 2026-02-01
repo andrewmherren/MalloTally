@@ -22,4 +22,5 @@ urlpatterns = [
     path(
         "<int:pk>/status/update/", views.order_status_update, name="order_status_update"
     ),
+    path("<int:pk>/note/update/", views.order_note_update, name="order_note_update"),
 ]

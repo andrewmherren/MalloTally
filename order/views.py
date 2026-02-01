@@ -1,6 +1,7 @@
 from auditlog.models import LogEntry
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.contenttypes.models import ContentType
+from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -55,12 +56,39 @@ def order_list(request):
 
     orders = orders.order_by(sort_by)
 
+    # Pagination
+    page_size_options = [25, 50, 100]
+    try:
+        page_size = int(request.GET.get("page_size", page_size_options[0]))
+    except (TypeError, ValueError):
+        page_size = page_size_options[0]
+    if page_size not in page_size_options:
+        page_size = page_size_options[0]
+
+    paginator = Paginator(orders, page_size)
+    page_number = request.GET.get("page")
+    orders_page = paginator.get_page(page_number)
+
+    base_query = request.GET.copy()
+    base_query.pop("page", None)
+    base_query_string = base_query.urlencode()
+
+    query_params = request.GET.copy()
+    query_params.pop("page", None)
+    query_params.pop("page_size", None)
+
     # Get all available statuses for multiselect
     all_statuses = OrderStatus.objects.filter(is_active=True).order_by("order")
     selected_statuses = [s.strip() for s in status_filter.split(",") if s.strip()]
 
     context = {
-        "orders": orders,
+        "orders": orders_page,
+        "page_obj": orders_page,
+        "paginator": paginator,
+        "page_size": page_size,
+        "page_size_options": page_size_options,
+        "base_query": base_query_string,
+        "query_params": query_params,
         "filters": {
             "id": id_filter,
             "customer": customer_filter,
@@ -324,7 +352,10 @@ def order_item_create(request, pk):
                             "type": inventory.type.name,
                             "grade": inventory.grade.name,
                             "color": inventory.color.name,
-                            "size": str(inventory.size),
+                            "width": str(inventory.width),
+                            "bundle_square_footage": float(
+                                inventory.bundle_square_footage
+                            ),
                         },
                     },
                     "order_total": float(order.total),
@@ -385,7 +416,10 @@ def order_item_update(request, pk, item_pk):
                             "type": order_item.inventory.type.name,
                             "grade": order_item.inventory.grade.name,
                             "color": order_item.inventory.color.name,
-                            "size": str(order_item.inventory.size),
+                            "width": str(order_item.inventory.width),
+                            "bundle_square_footage": float(
+                                order_item.inventory.bundle_square_footage
+                            ),
                         },
                     },
                     "order_total": float(order.total),
@@ -458,5 +492,27 @@ def order_status_update(request, pk):
 
     except OrderStatus.DoesNotExist:
         return JsonResponse({"ok": False, "error": "Status not found"}, status=404)
+    except Exception as e:
+        return JsonResponse({"ok": False, "error": str(e)}, status=400)
+
+
+@login_required
+@permission_required("order.can_edit_order", raise_exception=True)
+@require_POST
+def order_note_update(request, pk):
+    """Update order note (AJAX)"""
+    order = get_object_or_404(Order, pk=pk, is_active=True)
+
+    import json
+
+    data = json.loads(request.body)
+    note = data.get("note", "")
+
+    try:
+        order.note = note
+        order.save()
+
+        return JsonResponse({"ok": True, "note": order.note})
+
     except Exception as e:
         return JsonResponse({"ok": False, "error": str(e)}, status=400)

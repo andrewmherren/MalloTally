@@ -10,11 +10,11 @@ from inventory.models import (
     Color,
     Grade,
     Inventory,
-    Size,
     Type,
     TypeColor,
     TypeGrade,
-    TypeSize,
+    TypeWidth,
+    Width,
 )
 
 from .models import Order, OrderItem, OrderStatus
@@ -200,22 +200,22 @@ class OrderItemModelTests(TestCase):
         """Create test data"""
         # Create inventory
         type_obj = Type.objects.create(name="Lumber")
-        grade = Grade.objects.create(name="2x4")
+        grade = Grade.objects.create(name="Premier")
         color = Color.objects.create(name="Natural")
-        size = Size.objects.create(inches=8)
+        width = Width.objects.create(inches=Decimal("4.00"))
 
         # Create bridge tables
         TypeGrade.objects.create(type=type_obj, grade=grade)
         TypeColor.objects.create(type=type_obj, color=color)
-        TypeSize.objects.create(type=type_obj, size=size)
+        TypeWidth.objects.create(type=type_obj, width=width)
 
         self.inventory = Inventory.objects.create(
             type=type_obj,
             grade=grade,
             color=color,
-            size=size,
+            width=width,
             quantity=100,
-            sku="LUMBER-2x4-NAT-8",
+            sku="LUMBER-PREMIER-NAT-4",
             default_price=Decimal("25.50"),
             is_active=True,
         )
@@ -257,7 +257,7 @@ class OrderItemModelTests(TestCase):
             unit_price=Decimal("25.50"),
         )
 
-        expected = f"{self.order} - LUMBER-2x4-NAT-8 x10"
+        expected = f"{self.order} - LUMBER-PREMIER-NAT-4 x10"
         self.assertEqual(str(item), expected)
 
     def test_order_item_subtotal(self):
@@ -344,21 +344,21 @@ class OrderValidationTests(TestCase):
         """Create test data"""
         # Create inventory
         type_obj = Type.objects.create(name="Lumber")
-        grade = Grade.objects.create(name="2x4")
+        grade = Grade.objects.create(name="Premier")
         color = Color.objects.create(name="Natural")
-        size = Size.objects.create(inches=8)
+        width = Width.objects.create(inches=Decimal("4.00"))
 
         TypeGrade.objects.create(type=type_obj, grade=grade)
         TypeColor.objects.create(type=type_obj, color=color)
-        TypeSize.objects.create(type=type_obj, size=size)
+        TypeWidth.objects.create(type=type_obj, width=width)
 
         self.inventory = Inventory.objects.create(
             type=type_obj,
             grade=grade,
             color=color,
-            size=size,
+            width=width,
             quantity=100,
-            sku="LUMBER-2x4-NAT-8",
+            sku="LUMBER-PREMIER-NAT-4",
             default_price=Decimal("25.50"),
             is_active=True,
         )
@@ -442,23 +442,23 @@ class OrderTotalCalculationTests(TestCase):
         """Create test data"""
         # Create multiple inventories
         type_obj = Type.objects.create(name="Lumber")
-        grade1 = Grade.objects.create(name="2x4")
-        grade2 = Grade.objects.create(name="2x6")
+        grade1 = Grade.objects.create(name="Premier")
+        grade2 = Grade.objects.create(name="Traditional")
         color = Color.objects.create(name="Natural")
-        size = Size.objects.create(inches=8)
+        width = Width.objects.create(inches=Decimal("4.00"))
 
         TypeGrade.objects.create(type=type_obj, grade=grade1)
         TypeGrade.objects.create(type=type_obj, grade=grade2)
         TypeColor.objects.create(type=type_obj, color=color)
-        TypeSize.objects.create(type=type_obj, size=size)
+        TypeWidth.objects.create(type=type_obj, width=width)
 
         self.inventory1 = Inventory.objects.create(
             type=type_obj,
             grade=grade1,
             color=color,
-            size=size,
+            width=width,
             quantity=100,
-            sku="LUMBER-2x4-NAT-8",
+            sku="LUMBER-PREMIER-NAT-4",
             default_price=Decimal("25.50"),
             is_active=True,
         )
@@ -467,9 +467,9 @@ class OrderTotalCalculationTests(TestCase):
             type=type_obj,
             grade=grade2,
             color=color,
-            size=size,
+            width=width,
             quantity=50,
-            sku="LUMBER-2x6-NAT-8",
+            sku="LUMBER-TRADITIONAL-NAT-4",
             default_price=Decimal("35.00"),
             is_active=True,
         )
@@ -551,21 +551,21 @@ class OrderWorkflowTests(TestCase):
         """Create test data"""
         # Create inventory
         type_obj = Type.objects.create(name="Lumber")
-        grade = Grade.objects.create(name="2x4")
+        grade = Grade.objects.create(name="Premier")
         color = Color.objects.create(name="Natural")
-        size = Size.objects.create(inches=8)
+        width = Width.objects.create(inches=Decimal("4.00"))
 
         TypeGrade.objects.create(type=type_obj, grade=grade)
         TypeColor.objects.create(type=type_obj, color=color)
-        TypeSize.objects.create(type=type_obj, size=size)
+        TypeWidth.objects.create(type=type_obj, width=width)
 
         self.inventory = Inventory.objects.create(
             type=type_obj,
             grade=grade,
             color=color,
-            size=size,
+            width=width,
             quantity=100,
-            sku="LUMBER-2x4-NAT-8",
+            sku="LUMBER-PREMIER-NAT-4",
             default_price=Decimal("25.50"),
             is_active=True,
         )

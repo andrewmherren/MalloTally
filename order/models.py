@@ -38,6 +38,7 @@ class Order(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     confirmed_at = models.DateTimeField(null=True, blank=True)
     shipped_at = models.DateTimeField(null=True, blank=True)
+    note = models.TextField(blank=True, default="")
     is_active = models.BooleanField(default=True)  # Soft delete
 
     class Meta:
@@ -100,6 +101,11 @@ class OrderItem(models.Model):
     def subtotal(self):
         """Calculate subtotal for this item"""
         return self.quantity * self.unit_price
+
+    @property
+    def total_square_footage(self):
+        """Calculate total square footage for this item"""
+        return self.quantity * self.inventory.bundle_square_footage
 
     def clean(self):
         """Validate quantity and price"""

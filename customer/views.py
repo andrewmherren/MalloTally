@@ -1,6 +1,7 @@
 from auditlog.models import LogEntry
 from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib.contenttypes.models import ContentType
+from django.core.paginator import Paginator
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
@@ -24,8 +25,35 @@ def customer_list(request):
     if search:
         customers = customers.filter(Q(name__icontains=search))
 
+    # Pagination
+    page_size_options = [25, 50, 100]
+    try:
+        page_size = int(request.GET.get("page_size", page_size_options[0]))
+    except (TypeError, ValueError):
+        page_size = page_size_options[0]
+    if page_size not in page_size_options:
+        page_size = page_size_options[0]
+
+    paginator = Paginator(customers, page_size)
+    page_number = request.GET.get("page")
+    customers_page = paginator.get_page(page_number)
+
+    base_query = request.GET.copy()
+    base_query.pop("page", None)
+    base_query_string = base_query.urlencode()
+
+    query_params = request.GET.copy()
+    query_params.pop("page", None)
+    query_params.pop("page_size", None)
+
     context = {
-        "customers": customers,
+        "customers": customers_page,
+        "page_obj": customers_page,
+        "paginator": paginator,
+        "page_size": page_size,
+        "page_size_options": page_size_options,
+        "base_query": base_query_string,
+        "query_params": query_params,
         "search": search,
         "has_edit_permission": request.user.has_perm("customer.can_edit_customer"),
     }
@@ -117,6 +145,28 @@ def customer_update(request, pk):
         form.save()
         return JsonResponse({"ok": True, "name": customer.name})
     return JsonResponse({"ok": False, "errors": form.errors}, status=400)
+
+
+@login_required
+@permission_required("customer.can_edit_customer", raise_exception=True)
+@require_POST
+def customer_note_update(request, pk):
+    """Update customer note (AJAX)"""
+    customer = get_object_or_404(Customer, pk=pk)
+
+    import json
+
+    data = json.loads(request.body)
+    note = data.get("note", "")
+
+    try:
+        customer.note = note
+        customer.save()
+
+        return JsonResponse({"ok": True, "note": customer.note})
+
+    except Exception as e:
+        return JsonResponse({"ok": False, "error": str(e)}, status=400)
 
 
 @login_required

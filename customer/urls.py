@@ -8,6 +8,9 @@ urlpatterns = [
     path("<int:pk>/", views.customer_detail, name="customer_detail"),
     path("<int:pk>/delete/", views.customer_delete, name="customer_delete"),
     path("<int:pk>/update/", views.customer_update, name="customer_update"),
+    path(
+        "<int:pk>/note/update/", views.customer_note_update, name="customer_note_update"
+    ),
     path("contacts/<int:pk>/update/", views.contact_update, name="contact_update"),
     path("addresses/<int:pk>/update/", views.address_update, name="address_update"),
     path("locations/<int:pk>/update/", views.location_update, name="location_update"),
