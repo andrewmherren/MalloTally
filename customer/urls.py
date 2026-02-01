@@ -51,4 +51,9 @@ urlpatterns = [
         views.customer_location_delete,
         name="customer_location_delete",
     ),
+    path(
+        "<int:pk>/audit-log/",
+        views.customer_audit_log,
+        name="customer_audit_log",
+    ),
 ]

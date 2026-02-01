@@ -1,4 +1,6 @@
+from auditlog.models import LogEntry
 from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -123,6 +125,94 @@ def order_detail(request, pk):
     }
 
     return render(request, "order/order_detail.html", context)
+
+
+@login_required
+@permission_required("audit_log.can_view_audit_log", raise_exception=True)
+@permission_required("order.can_view_order", raise_exception=True)
+def order_audit_log(request, pk):
+    """Show audit log for a specific order and its items"""
+    order = get_object_or_404(Order, pk=pk, is_active=True)
+
+    def normalize_changes(changes):
+        parsed = []
+        if isinstance(changes, dict):
+            for field, values in changes.items():
+                if isinstance(values, (list, tuple)) and len(values) == 2:
+                    old_value, new_value = values
+                else:
+                    old_value, new_value = "", values
+                parsed.append(
+                    {"field": field, "old_value": old_value, "new_value": new_value}
+                )
+        elif isinstance(changes, list):
+            for item in changes:
+                if isinstance(item, dict):
+                    field = (
+                        item.get("field")
+                        or item.get("name")
+                        or item.get("key")
+                        or "value"
+                    )
+                    if "old" in item or "new" in item:
+                        old_value = item.get("old")
+                        new_value = item.get("new")
+                    elif "old_value" in item or "new_value" in item:
+                        old_value = item.get("old_value")
+                        new_value = item.get("new_value")
+                    elif "value" in item:
+                        old_value = ""
+                        new_value = item.get("value")
+                    else:
+                        old_value = ""
+                        new_value = item
+                    parsed.append(
+                        {
+                            "field": field,
+                            "old_value": old_value,
+                            "new_value": new_value,
+                        }
+                    )
+                else:
+                    parsed.append(
+                        {"field": "value", "old_value": "", "new_value": item}
+                    )
+        return parsed
+
+    order_content_type = ContentType.objects.get_for_model(Order)
+    order_item_content_type = ContentType.objects.get_for_model(OrderItem)
+    order_item_ids = list(order.items.values_list("pk", flat=True))
+    order_label = f"Order #{order.pk}"
+
+    filters = Q(content_type=order_content_type, object_pk=str(order.pk))
+
+    item_filters = Q(content_type=order_item_content_type) & Q(
+        object_repr__icontains=order_label
+    )
+    if order_item_ids:
+        item_filters |= Q(
+            content_type=order_item_content_type,
+            object_pk__in=[str(item_id) for item_id in order_item_ids],
+        )
+
+    filters |= item_filters
+
+    log_entries = (
+        LogEntry.objects.select_related("actor", "content_type")
+        .filter(filters)
+        .order_by("-timestamp")
+    )
+
+    log_entries = list(log_entries)
+    for entry in log_entries:
+        entry.parsed_changes = normalize_changes(entry.changes) if entry.changes else []
+
+    context = {
+        "order": order,
+        "log_entries": log_entries,
+    }
+
+    return render(request, "order/order_audit_log.html", context)
 
 
 @login_required

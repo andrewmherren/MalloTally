@@ -20,7 +20,11 @@
         {% endif %}
     </div>
     <div class="header-actions">
-        <a href="{% url 'customer_list' %}" class="back-link">← Back to Customers</a>
+        {% if perms.audit_log.can_view_audit_log %}
+        <a href="{% url 'customer_audit_log' customer.id %}" class="btn btn-outline-secondary">
+            <i class="bi bi-journal-text"></i> Customer Audit Log
+        </a>
+        {% endif %}
     </div>
 </div>
 

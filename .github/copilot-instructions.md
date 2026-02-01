@@ -44,6 +44,7 @@
 - **Edit**: `<i class="bi bi-pencil"></i>`
 - **Add**: `<i class="bi bi-plus-lg"></i>`
 - **Cancel**: `<i class="bi bi-x-lg"></i>`
+- **Audit Log**: `<i class="bi bi-journal-text"></i>`
 
 ### Button Styling Consistency
 - Use the order detail button patterns for small icon actions:
@@ -52,6 +53,9 @@
   - Cancel: `btn btn-sm btn-outline-secondary`
   - Delete: `btn btn-sm btn-danger`
 - Icon-only buttons should be horizontally aligned with `display: inline-flex` and `align-items: center`.
+- **Audit Log buttons** (Order and Customer): `btn btn-outline-secondary` with the Audit Log icon
+  - Color: Light gray background (#ecf0f1) with dark text (#2c3e50) and border (#bdc3c7)
+  - Hover: Darker gray background (#d5dbdb) with darker border (#95a5a6)
 
 ### File Organization
 - Templates: `[app]/templates/[app]/[template].html`

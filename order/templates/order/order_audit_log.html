@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Order #{{ order.id }} Audit Log{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'themes/default/audit_log.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="audit-log-header">
+    <div>
+        <h1>Order #{{ order.id }} Audit Log</h1>
+        <p class="info-text">Audit log for order changes and order items.</p>
+    </div>
+    <div class="header-actions">
+        <a href="{% url 'order_detail' order.id %}" class="btn-link">← Back to Order</a>
+    </div>
+</div>
+
+<table>
+    <thead>
+        <tr>
+            <th>Timestamp</th>
+            <th>User</th>
+            <th>Action</th>
+            <th>Model</th>
+            <th>Object</th>
+            <th>Changes</th>
+            <th>Details</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for entry in log_entries %}
+        <tr>
+            <td>{{ entry.timestamp|date:"Y-m-d H:i:s" }}</td>
+            <td>{{ entry.actor.username|default:"System" }}</td>
+            <td>
+                {% if entry.action == 0 %}
+                <span class="badge badge-success">Created</span>
+                {% elif entry.action == 1 %}
+                <span class="badge badge-info">Updated</span>
+                {% elif entry.action == 2 %}
+                <span class="badge badge-danger">Deleted</span>
+                {% endif %}
+            </td>
+            <td>
+                {% if entry.content_type.model == "order" %}
+                Order
+                {% elif entry.content_type.model == "orderitem" %}
+                Order Item
+                {% else %}
+                {{ entry.content_type.model }}
+                {% endif %}
+            </td>
+            <td>{{ entry.object_repr }}</td>
+            <td>
+                {% if entry.parsed_changes %}
+                <ul class="change-list">
+                    {% for change in entry.parsed_changes %}
+                    <li>
+                        <strong>{{ change.field }}</strong>:
+                        {{ change.old_value|default:"(empty)" }} → {{ change.new_value|default:"(empty)" }}
+                    </li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <span class="info-text">No changes</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{% url 'audit_log_detail' entry.pk %}" class="btn-link">View</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="7" style="text-align: center;">No audit log entries found for this order.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

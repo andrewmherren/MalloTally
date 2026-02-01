@@ -1,4 +1,6 @@
+from auditlog.models import LogEntry
 from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
@@ -275,3 +277,119 @@ def customer_delete(request, pk):
     customer.is_active = False
     customer.save()
     return JsonResponse({"ok": True})
+
+
+@login_required
+@permission_required("audit_log.can_view_audit_log", raise_exception=True)
+@permission_required("customer.can_view_customer", raise_exception=True)
+def customer_audit_log(request, pk):
+    """Show audit log for a specific customer and related objects"""
+    customer = get_object_or_404(Customer, pk=pk, is_active=True)
+
+    def normalize_changes(changes):
+        parsed = []
+        if isinstance(changes, dict):
+            for field, values in changes.items():
+                if isinstance(values, (list, tuple)) and len(values) == 2:
+                    old_value, new_value = values
+                else:
+                    old_value, new_value = "", values
+                parsed.append(
+                    {"field": field, "old_value": old_value, "new_value": new_value}
+                )
+        elif isinstance(changes, list):
+            for item in changes:
+                if isinstance(item, dict):
+                    field = (
+                        item.get("field")
+                        or item.get("name")
+                        or item.get("key")
+                        or "value"
+                    )
+                    if "old" in item or "new" in item:
+                        old_value = item.get("old")
+                        new_value = item.get("new")
+                    elif "old_value" in item or "new_value" in item:
+                        old_value = item.get("old_value")
+                        new_value = item.get("new_value")
+                    elif "value" in item:
+                        old_value = ""
+                        new_value = item.get("value")
+                    else:
+                        old_value = ""
+                        new_value = item
+                    parsed.append(
+                        {
+                            "field": field,
+                            "old_value": old_value,
+                            "new_value": new_value,
+                        }
+                    )
+                else:
+                    parsed.append(
+                        {"field": "value", "old_value": "", "new_value": item}
+                    )
+        return parsed
+
+    # Get content types for customer-related models
+    customer_content_type = ContentType.objects.get_for_model(Customer)
+    contact_content_type = ContentType.objects.get_for_model(Contact)
+    address_content_type = ContentType.objects.get_for_model(Address)
+    location_content_type = ContentType.objects.get_for_model(Location)
+
+    # Build filter for customer and directly related contacts
+    filters = Q(content_type=customer_content_type, object_pk=str(customer.pk))
+
+    # Add customer's contacts (many-to-many)
+    customer_contact_ids = customer.contacts.values_list("pk", flat=True)
+    if customer_contact_ids:
+        filters |= Q(
+            content_type=contact_content_type,
+            object_pk__in=[str(cid) for cid in customer_contact_ids],
+        )
+
+    # Add customer's locations and their related objects
+    customer_location_ids = customer.locations.values_list("pk", flat=True)
+    if customer_location_ids:
+        # Location changes
+        filters |= Q(
+            content_type=location_content_type,
+            object_pk__in=[str(lid) for lid in customer_location_ids],
+        )
+
+        # Location contacts (via m2m)
+        location_contact_ids = Contact.objects.filter(
+            locations__customer=customer
+        ).values_list("pk", flat=True)
+        if location_contact_ids:
+            filters |= Q(
+                content_type=contact_content_type,
+                object_pk__in=[str(cid) for cid in location_contact_ids],
+            )
+
+        # Location addresses
+        location_address_ids = Address.objects.filter(
+            locations__customer=customer
+        ).values_list("pk", flat=True)
+        if location_address_ids:
+            filters |= Q(
+                content_type=address_content_type,
+                object_pk__in=[str(aid) for aid in location_address_ids],
+            )
+
+    log_entries = (
+        LogEntry.objects.select_related("actor", "content_type")
+        .filter(filters)
+        .order_by("-timestamp")
+    )
+
+    log_entries = list(log_entries)
+    for entry in log_entries:
+        entry.parsed_changes = normalize_changes(entry.changes) if entry.changes else []
+
+    context = {
+        "customer": customer,
+        "log_entries": log_entries,
+    }
+
+    return render(request, "customer/customer_audit_log.html", context)

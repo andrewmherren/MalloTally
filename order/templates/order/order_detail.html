@@ -17,7 +17,11 @@
             <span class="badge bg-{{ order.status.name|lower }}">{{ order.status.name }}</span>
         </div>
         <div class="header-right">
-            <a href="{% url 'order_list' %}" class="back-link">← Back to Orders</a>
+            {% if perms.audit_log.can_view_audit_log %}
+            <a href="{% url 'order_audit_log' order.id %}" class="btn btn-outline-secondary">
+                <i class="bi bi-journal-text"></i> Order Audit Log
+            </a>
+            {% endif %}
         </div>
     </div>
 
