@@ -32,6 +32,7 @@ INSTALLED_APPS = [
     "core",
     "inventory",
     "customer",
+    "order",
     "audit_log.apps.AuditLogConfig",
 ]
 
@@ -79,7 +80,7 @@ DATABASES = {
 }
 
 LOGIN_URL = "/login/"
-LOGIN_REDIRECT_URL = "/dashboard/"
+LOGIN_REDIRECT_URL = "/orders/"
 
 AUTH_USER_MODEL = "core.CustomUser"
 

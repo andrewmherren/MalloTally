@@ -40,8 +40,13 @@ class Address(models.Model):
 
 
 class Location(models.Model):
-    """Physical location that may have an address and contacts"""
+    """Physical location that belongs to ONE customer and is used for shipping logistics"""
 
+    customer = models.ForeignKey(
+        "Customer",
+        on_delete=models.PROTECT,
+        related_name="locations",
+    )
     name = models.CharField(max_length=100)
     address = models.ForeignKey(
         Address,
@@ -63,11 +68,10 @@ class Location(models.Model):
 
 
 class Customer(models.Model):
-    """Customer with optional locations and contacts"""
+    """Customer with locations (for shipping) and contacts"""
 
     name = models.CharField(max_length=200)
     is_active = models.BooleanField(default=True)
-    locations = models.ManyToManyField(Location, blank=True, related_name="customers")
     contacts = models.ManyToManyField(Contact, blank=True, related_name="customers")
 
     class Meta:

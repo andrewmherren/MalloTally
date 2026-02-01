@@ -7,7 +7,8 @@ from django.shortcuts import redirect, render
 
 @login_required
 def dashboard(request):
-    return render(request, "dashboard.html")
+    # Redirect to orders list
+    return redirect("order_list")
 
 
 def index(request):

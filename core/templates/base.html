@@ -7,27 +7,65 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}MalloTally{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'themes/default/main.css' %}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     {% block extra_head %}{% endblock %}
 </head>
 
 <body class="{% block body_class %}{% endblock %}">
     <header class="app-header">
         <div class="header-left">
-            {% if user.is_authenticated %}
-            <a href="{% url 'dashboard' %}" class="app-logo">MalloTally</a>
-            {% else %}
-            <span class="app-logo">MalloTally</span>
-            {% endif %}
+            {% if user.is_authenticated %}<a href="{% url 'order_list' %}" class="app-logo">MalloTally</a>{% else %}<span class="app-logo">MalloTally</span>{% endif %}
         </div>
         <div class="header-right">
             {% if user.is_authenticated %}
-            <span class="user-info">{{ user.first_name|default:user.username }}</span>
-            <a href="{% url 'logout' %}" class="logout-link">Logout</a>
+            <div class="user-dropdown">
+                <button class="user-dropdown-toggle" type="button">
+                    <i class="bi bi-person-circle"></i>
+                    <span>{{ user.first_name|default:user.username }}</span>
+                    <i class="bi bi-chevron-down"></i>
+                </button>
+                <div class="user-dropdown-menu">
+                    {% if user.is_staff %}
+                    <a href="/admin/" class="dropdown-item">
+                        <i class="bi bi-gear"></i> Admin Panel
+                    </a>
+                    {% endif %}
+                    {% if perms.audit_log.can_view_audit_log %}
+                    <a href="{% url 'audit_log_list' %}" class="dropdown-item">
+                        <i class="bi bi-journal-text"></i> Audit Logs
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'my_login_history' %}" class="dropdown-item">
+                        <i class="bi bi-clock-history"></i> My Activity
+                    </a>
+                    <div class="dropdown-divider"></div>
+                    <a href="{% url 'logout' %}" class="dropdown-item">
+                        <i class="bi bi-box-arrow-right"></i> Logout
+                    </a>
+                </div>
+            </div>
             {% else %}
             <a href="{% url 'login' %}" class="login-link">Login</a>
             {% endif %}
         </div>
     </header>
+
+    {% if user.is_authenticated %}
+    <nav class="app-nav">
+        <div class="nav-container">
+            <a href="{% url 'order_list' %}" class="nav-link {% if request.resolver_match.url_name == 'order_list' or request.resolver_match.url_name == 'order_detail' or request.resolver_match.url_name == 'order_create' %}active{% endif %}">
+                <i class="bi bi-cart3"></i> Orders
+            </a>
+            <a href="{% url 'customer_list' %}" class="nav-link {% if request.resolver_match.url_name == 'customer_list' or request.resolver_match.url_name == 'customer_detail' %}active{% endif %}">
+                <i class="bi bi-people"></i> Customers
+            </a>
+            <a href="{% url 'inventory_list' %}" class="nav-link {% if request.resolver_match.url_name == 'inventory_list' or request.resolver_match.url_name == 'inventory_update' %}active{% endif %}">
+                <i class="bi bi-box-seam"></i> Inventory
+            </a>
+        </div>
+    </nav>
+    {% endif %}
 
     <div class="app-container">
         <main class="app-main">
@@ -38,6 +76,28 @@
     <footer class="app-footer">
         <p>&copy; 2026 Liminal Spark LLC. All rights reserved.</p>
     </footer>
+
+    <script>
+        // User dropdown toggle
+        document.addEventListener('DOMContentLoaded', function() {
+            const dropdownToggle = document.querySelector('.user-dropdown-toggle');
+            const dropdownMenu = document.querySelector('.user-dropdown-menu');
+            
+            if (dropdownToggle && dropdownMenu) {
+                dropdownToggle.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    dropdownMenu.classList.toggle('show');
+                });
+
+                // Close dropdown when clicking outside
+                document.addEventListener('click', function(e) {
+                    if (!e.target.closest('.user-dropdown')) {
+                        dropdownMenu.classList.remove('show');
+                    }
+                });
+            }
+        });
+    </script>
 </body>
 
 </html>

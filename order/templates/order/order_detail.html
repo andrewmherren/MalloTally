@@ -1,0 +1,223 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Order #{{ order.id }}{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'themes/default/order_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+{% csrf_token %}
+<div class="order-detail-container">
+    <!-- Order Header with Actions -->
+    <div class="order-header">
+        <div class="header-left">
+            <h1>Order #{{ order.id }}</h1>
+            <span class="badge bg-{{ order.status.name|lower }}">{{ order.status.name }}</span>
+        </div>
+        <div class="header-right">
+            <a href="{% url 'order_list' %}" class="back-link">← Back to Orders</a>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="order-content">
+        <!-- Left Sidebar: Order Info -->
+        <aside class="order-sidebar">
+            <div class="info-section">
+                <div class="info-item">
+                    <span class="info-label">Customer</span>
+                    <span class="info-value">
+                        <a href="{% url 'customer_detail' order.customer.id %}">{{ order.customer.name }}</a>
+                    </span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Location</span>
+                    <span class="info-value">{{ order.location.name }}</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Created</span>
+                    <span class="info-value">{{ order.created_at|date:"M d, Y H:i" }}</span>
+                </div>
+                <div class="info-item highlighted">
+                    <span class="info-label">Total</span>
+                    <span class="info-value" id="order-total">${{ order.total|floatformat:2 }}</span>
+                </div>
+            </div>
+
+            <!-- Change Status Section -->
+            {% if perms.order.change_order_status %}
+            <div class="status-section">
+                <label for="status-select" class="form-label">Status</label>
+                <div class="status-controls">
+                    <select id="status-select" class="form-select">
+                        {% for status in statuses %}
+                        <option value="{{ status.id }}" {% if status.id == order.status.id %}selected{% endif %}>
+                            {{ status.name }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                        <button class="btn btn-primary" onclick="updateStatus()" title="Update Status">
+                            <i class="bi bi-save"></i> Update
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </aside>
+
+        <!-- Right Main: Order Items -->
+        <main class="order-main">
+            <div class="items-card">
+                <div class="items-header">
+                    <h5>Order Items</h5>
+                </div>
+                <div class="table-responsive">
+                    <table class="items-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th style="width: 100px;">Qty</th>
+                                <th style="width: 100px;">Price</th>
+                                <th style="width: 100px;">Subtotal</th>
+                                <th style="width: 60px;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="items-tbody">
+                            {% with order.items.all as order_items %}
+                            {% for item in order_items %}
+                            <tr id="item-{{ item.id }}" data-inventory-id="{{ item.inventory.id }}">
+                                <td>
+                                    <div class="item-display">
+                                        <div class="item-name">{{ item.inventory.type.name }} - {{ item.inventory.grade.name }}</div>
+                                        <div class="item-variant">Color: {{ item.inventory.color.name }} Size: {{ item.inventory.size }}</div>
+                                    </div>
+                                    {% if perms.order.change_orderitem %}
+                                    <div class="item-edit d-none">
+                                        <select class="form-select form-select-sm item-inventory-select" disabled>
+                                            {% for inventory in available_inventory %}
+                                            <option value="{{ inventory.id }}" {% if inventory.id == item.inventory.id %}selected{% endif %}>
+                                                {{ inventory.type.name }} - {{ inventory.grade.name }} - {{ inventory.color.name }} - {{ inventory.size }}
+                                            </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="qty-display">{{ item.quantity }}</span>
+                                    {% if perms.order.change_orderitem %}
+                                    <input type="number" class="qty-input edit-field d-none" value="{{ item.quantity }}"
+                                           min="1" disabled>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="price-display">${{ item.unit_price|floatformat:2 }}</span>
+                                    {% if perms.order.change_orderitem %}
+                                    <input type="number" class="qty-input edit-field d-none" step="0.01" min="0"
+                                           value="{{ item.unit_price|floatformat:2 }}" disabled>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="subtotal-display">${{ item.subtotal|floatformat:2 }}</span>
+                                </td>
+                                <td>
+                                    <div class="item-actions">
+                                        {% if perms.order.change_orderitem %}
+                                        <button class="btn btn-sm btn-outline-secondary edit-item-btn" onclick="enterEditMode({{ item.id }})" title="Edit item">
+                                            <i class="bi bi-pencil"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-success d-none save-item-btn" onclick="saveItemEdit({{ item.id }})" title="Save changes">
+                                            <i class="bi bi-save"></i>
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary d-none cancel-item-btn" onclick="cancelItemEdit({{ item.id }})" title="Cancel">
+                                            <i class="bi bi-x-lg"></i>
+                                        </button>
+                                        {% endif %}
+                                        {% if perms.order.delete_orderitem %}
+                                        <button class="btn btn-sm btn-danger delete-item-btn" onclick="deleteItem({{ item.id }})" title="Remove item">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% if not order_items %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">
+                                    No items in this order yet.
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endwith %}
+
+                            <!-- Inline Add Item Row -->
+                            {% if perms.order.add_orderitem %}
+                            <tr id="add-item-row" class="add-item-row">
+                                <td>
+                                    <select id="add-inventory-select" class="form-select form-select-sm" onchange="onInventoryChange()">
+                                        <option value="">Select an item...</option>
+                                        {% for item in available_inventory %}
+                                        <option value="{{ item.id }}" data-price="{{ item.default_price }}">
+                                            {{ item.type.name }} - {{ item.grade.name }} - {{ item.color.name }} - {{ item.size }}
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                </td>
+                                <td>
+                                    <input type="number" id="add-quantity-input" class="qty-input" min="1" value="1"
+                                           placeholder="Qty" onchange="validateAddItemForm()">
+                                </td>
+                                <td>
+                                    <input type="number" id="add-price-input" class="qty-input" step="0.01" min="0"
+                                           placeholder="Price" onchange="validateAddItemForm()">
+                                </td>
+                                <td>
+                                    <span id="add-subtotal-display">$0.00</span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-success" id="add-item-submit"
+                                            onclick="submitInlineAddItem()" disabled title="Add item to order">
+                                        <i class="bi bi-plus-lg"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="items-footer">
+                    <div class="total-row">
+                        <span class="total-label">Total:</span>
+                        <span class="total-value" id="order-total-footer">${{ order.total|floatformat:2 }}</span>
+                    </div>
+                    {% if perms.order.delete_order %}
+                    <div class="items-footer-actions">
+                        <button class="btn btn-danger" onclick="deleteOrder({{ order.id }})">
+                            <i class="bi bi-trash"></i> Delete Order
+                        </button>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <template id="inventory-options">
+        {% for inventory in available_inventory %}
+        <option value="{{ inventory.id }}">{{ inventory.type.name }} - {{ inventory.grade.name }} - {{ inventory.color.name }} - {{ inventory.size }}</option>
+        {% endfor %}
+    </template>
+</div>
+
+<script src="{% static 'js/order_detail.js' %}"></script>
+<script>
+const orderId = {{ order.id }};
+const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+const customerPriceHistory = {{ customer_price_history|safe }};
+const canEditOrderItem = {{ perms.order.change_orderitem|yesno:"true,false" }};
+const canDeleteOrderItem = {{ perms.order.delete_orderitem|yesno:"true,false" }};
+const inventoryOptionsHtml = document.getElementById('inventory-options').innerHTML;
+</script>
+{% endblock %}

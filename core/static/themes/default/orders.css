@@ -1,0 +1,330 @@
+/* Orders Header Layout */
+.orders-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    gap: 1rem;
+}
+
+.orders-header h1 {
+    margin: 0;
+    flex: 1;
+}
+
+.orders-header .btn {
+    flex-shrink: 0;
+}
+
+/* Orders Table Styling */
+
+#ordersTable {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+#ordersTable thead {
+    background: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+}
+
+#ordersTable th {
+    padding: 0.75rem;
+    text-align: left;
+    font-weight: 600;
+    color: #2c3e50;
+    vertical-align: top;
+}
+
+/* Column Headers with Sort Links */
+.sort-link {
+    color: #555;
+    text-decoration: none;
+    cursor: pointer;
+    display: inline-block;
+    transition: color 0.2s ease;
+}
+
+.sort-link:hover {
+    color: #2c3e50;
+    text-decoration: underline;
+}
+
+/* Filter Inputs */
+.column-filter {
+    width: 100%;
+    padding: 0.4rem 0.5rem;
+    margin-top: 0.5rem;
+    border: 1px solid #dee2e6;
+    border-radius: 3px;
+    font-size: 0.875rem;
+    box-sizing: border-box;
+}
+
+.column-filter:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+/* Status Multiselect Dropdown */
+.status-multiselect-wrapper {
+    position: relative;
+    margin-top: 0.5rem;
+}
+
+.status-multiselect-button {
+    width: 100%;
+    padding: 0.4rem 0.5rem;
+    border: 1px solid #dee2e6;
+    border-radius: 3px;
+    background-color: white;
+    color: #333;
+    font-size: 0.875rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: border-color 0.2s ease;
+}
+
+.status-multiselect-button:hover {
+    border-color: #0056b3;
+}
+
+.status-multiselect-button:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.status-multiselect-button .bi {
+    font-size: 0.75rem;
+    transition: transform 0.2s ease;
+}
+
+.status-multiselect-button.open .bi {
+    transform: rotate(180deg);
+}
+
+.status-selected-text {
+    flex: 1;
+    text-align: left;
+}
+
+.status-multiselect-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: white;
+    border: 1px solid #dee2e6;
+    border-top: none;
+    border-radius: 0 0 3px 3px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    max-height: 250px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+}
+
+.status-multiselect-menu.open {
+    display: block;
+}
+
+.status-option {
+    display: flex;
+    align-items: center;
+    padding: 0.6rem 0.75rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid #f0f0f0;
+    user-select: none;
+}
+
+.status-option:last-child {
+    border-bottom: none;
+}
+
+.status-option:hover {
+    background-color: #f8f9fa;
+}
+
+.status-option input[type="checkbox"] {
+    margin-right: 0.5rem;
+    cursor: pointer;
+}
+
+.status-option span {
+    flex: 1;
+    color: #333;
+}
+
+/* Hide default checkbox styling */
+.status-option input[type="checkbox"] {
+    accent-color: #007bff;
+}
+
+/* Customer and Location Cell */
+.customer-location-cell {
+    padding: 0.75rem !important;
+}
+
+.customer-name {
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 0.25rem;
+}
+
+.location-name {
+    font-size: 0.85rem;
+    color: #666;
+}
+
+#ordersTable tbody tr {
+    border-bottom: 1px solid #dee2e6;
+    transition: background-color 0.2s ease;
+}
+
+#ordersTable tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+#ordersTable td {
+    padding: 0.75rem;
+    color: #333;
+}
+
+/* Status Badges */
+.badge {
+    padding: 0.4rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+.badge.bg-draft {
+    background-color: #e9ecef !important;
+    color: #495057;
+}
+
+.badge.bg-confirmed {
+    background-color: #d1ecf1 !important;
+    color: #0c5460;
+}
+
+.badge.bg-in_progress {
+    background-color: #fff3cd !important;
+    color: #856404;
+}
+
+.badge.bg-completed {
+    background-color: #d4edda !important;
+    color: #155724;
+}
+
+.badge.bg-cancelled {
+    background-color: #f8d7da !important;
+    color: #721c24;
+}
+
+/* Action Buttons */
+.btn-sm {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.875rem;
+}
+
+.btn-danger {
+    background-color: #dc3545;
+    border-color: #dc3545;
+    color: white;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.btn-danger:hover {
+    background-color: #c82333;
+    border-color: #bd2130;
+}
+
+/* New Order Button */
+.btn {
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+    border: none;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-primary {
+    background-color: #007bff;
+    color: white;
+}
+
+.btn-primary:hover {
+    background-color: #0056b3;
+}
+
+/* No Orders Message */
+p {
+    color: #666;
+    font-size: 1rem;
+}
+
+/* Column Width Constraints */
+#ordersTable th:nth-child(1) {
+    width: 100px;
+}
+
+#ordersTable th:nth-child(1) .sort-link {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+#ordersTable th:nth-child(1) input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+#ordersTable th:nth-child(2) {
+    min-width: 220px;
+}
+
+#ordersTable th:nth-child(2) input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 0.25rem;
+}
+
+#ordersTable th:nth-child(3) {
+    width: 120px;
+}
+
+#ordersTable th:nth-child(3) .status-multiselect-button {
+    margin-top: 0.25rem;
+}
+
+#ordersTable th:nth-child(4) {
+    width: 120px;
+}
+
+#ordersTable th:nth-child(4) .sort-link {
+    display: block;
+}
+
+#ordersTable th:nth-child(5) {
+    width: 120px;
+}
+
+#ordersTable th:nth-child(5) .sort-link {
+    display: block;
+}

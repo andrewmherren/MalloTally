@@ -5,14 +5,15 @@
 ### CSS and JavaScript
 - **NEVER** use inline styles (`<style>` tags) or inline scripts (`<script>` tags) in templates
 - **ALWAYS** place CSS in separate files under `core/static/themes/[theme-name]/`
-- **ALWAYS** place JavaScript in separate files under `core/static/themes/[theme-name]/`
+- **ALWAYS** place JavaScript in separate files under `core/static/js/`
 - Link CSS files using: `<link rel="stylesheet" href="{% static 'themes/default/[file].css' %}">`
-- Link JS files using: `<script src="{% static 'themes/default/[file].js' %}"></script>`
+- Link JS files using: `<script src="{% static 'js/[file].js' %}"></script>`
 - Keep inline `style=""` attributes to a minimum; prefer CSS classes
 
 ### Theme Structure
 - All styling must support theming through the `core/static/themes/` structure
-- Theme-specific files belong in `core/static/themes/[theme-name]/`
+- Theme-specific CSS files belong in `core/static/themes/[theme-name]/`
+- JavaScript files belong in `core/static/js/`
 - Page-specific styles should be in dedicated CSS files (e.g., `login.css`, `inventory.css`)
 - Global styles belong in `main.css`
 
@@ -21,9 +22,41 @@
 - Check permissions in templates using: `{% if perms.app.permission_name %}`
 - Check permissions in views using: `@permission_required("app.permission_name", raise_exception=True)`
 
+### Modal Implementation
+- **ALWAYS use custom modals** - Implement all modals using the custom `.modal-overlay` pattern (see `customer_detail.html` and `order_detail.html` for examples)
+- **Custom Modal Pattern**:
+  - HTML structure: `.modal-overlay` wrapper with `.modal` child
+  - CSS: Overlay positioning, show/hide states with opacity transitions
+  - JavaScript: Simple event listeners for show/hide/cancel
+  - Better for consistency, fine-grained control, and avoiding external dependencies
+- **Do NOT use Bootstrap modals** - Bootstrap modals add complexity and require ensuring Bootstrap JS is always loaded
+- **Custom Modal Implementation Details**:
+  - HTML: `<div class="modal-overlay" aria-hidden="true"><div class="modal">...</div></div>`
+  - Toggle button: `id="[name]-toggle"` to target from JavaScript
+  - Overlay click closes: Wire up click handler on modal-overlay element itself
+  - Form submission closes: Automatically close after form processes
+  - Cancel button class: `modal-cancel` for styling and automatic event handling
+  - CSS: Use `.modal-overlay.show` class to control visibility, smooth transitions on opacity/visibility
+
+### Iconography
+- **Save**: `<i class="bi bi-save"></i>`
+- **Delete**: `<i class="bi bi-trash"></i>`
+- **Edit**: `<i class="bi bi-pencil"></i>`
+- **Add**: `<i class="bi bi-plus-lg"></i>`
+- **Cancel**: `<i class="bi bi-x-lg"></i>`
+
+### Button Styling Consistency
+- Use the order detail button patterns for small icon actions:
+  - Edit: `btn btn-sm btn-outline-secondary`
+  - Save: `btn btn-sm btn-success`
+  - Cancel: `btn btn-sm btn-outline-secondary`
+  - Delete: `btn btn-sm btn-danger`
+- Icon-only buttons should be horizontally aligned with `display: inline-flex` and `align-items: center`.
+
 ### File Organization
 - Templates: `[app]/templates/[app]/[template].html`
-- Static files: `core/static/themes/[theme-name]/[file].[ext]`
+- CSS files: `core/static/themes/[theme-name]/[file].css`
+- JavaScript files: `core/static/js/[file].js`
 - Models: `[app]/models.py`
 - Views: `[app]/views.py`
 - Admin: `[app]/admin.py`

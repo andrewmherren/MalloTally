@@ -13,18 +13,18 @@
         {% if has_edit_permission %}
         <input class="edit-input" type="text" name="name" value="{{ customer.name }}" maxlength="200">
         <div class="edit-actions">
-            <button class="icon-button edit-toggle" type="button" aria-label="Edit customer">✎</button>
-            <button class="icon-button save-action" type="button" aria-label="Save customer">💾</button>
-            <button class="icon-button cancel-action" type="button" aria-label="Cancel">✕</button>
+            <button class="btn btn-sm btn-outline-secondary edit-toggle" type="button" aria-label="Edit customer"><i class="bi bi-pencil"></i></button>
+            <button class="btn btn-sm btn-success save-action" type="button" aria-label="Save customer"><i class="bi bi-save"></i></button>
+            <button class="btn btn-sm btn-outline-secondary cancel-action" type="button" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
         </div>
         {% endif %}
     </div>
     <div class="header-actions">
         <a href="{% url 'customer_list' %}" class="back-link">← Back to Customers</a>
         {% if has_edit_permission %}
-        <button class="icon-button delete-action" type="button" aria-label="Delete customer"
+        <button class="btn btn-sm btn-danger delete-action" type="button" aria-label="Delete customer"
             data-delete-url="{% url 'customer_delete' customer.id %}" data-redirect-url="{% url 'customer_list' %}">
-            🗑
+            <i class="bi bi-trash"></i>
         </button>
         {% endif %}
     </div>
@@ -44,10 +44,10 @@
                 <li class="editable-card" data-update-url="{% url 'contact_update' contact.id %}" data-delete-url="{% url 'contact_remove_from_customer' customer.id contact.id %}">
                     <div class="card-actions">
                         {% if has_edit_permission %}
-                        <button class="icon-button edit-toggle" type="button" aria-label="Edit contact">✎</button>
-                        <button class="icon-button save-action" type="button" aria-label="Save contact">💾</button>
-                        <button class="icon-button cancel-action" type="button" aria-label="Cancel">✕</button>
-                        <button class="icon-button delete-action" type="button" aria-label="Delete contact">🗑</button>
+                        <button class="btn btn-sm btn-outline-secondary edit-toggle" type="button" aria-label="Edit contact"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-sm btn-success save-action" type="button" aria-label="Save contact"><i class="bi bi-save"></i></button>
+                        <button class="btn btn-sm btn-outline-secondary cancel-action" type="button" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
+                        <button class="btn btn-sm btn-danger delete-action" type="button" aria-label="Delete contact"><i class="bi bi-trash"></i></button>
                         {% endif %}
                     </div>
                     <div class="display-block">
@@ -112,10 +112,10 @@
                     <div class="editable-card location-name-card" data-update-url="{% url 'location_update' location.id %}" data-delete-url="{% url 'customer_location_delete' customer.id location.id %}" data-title-target="location-title-{{ location.id }}">
                         <div class="card-actions">
                             {% if has_edit_permission %}
-                            <button class="icon-button edit-toggle" type="button" aria-label="Edit location">✎</button>
-                            <button class="icon-button save-action" type="button" aria-label="Save location">💾</button>
-                            <button class="icon-button cancel-action" type="button" aria-label="Cancel">✕</button>
-                            <button class="icon-button delete-action" type="button" aria-label="Delete location">🗑</button>
+                            <button class="btn btn-sm btn-outline-secondary edit-toggle" type="button" aria-label="Edit location"><i class="bi bi-pencil"></i></button>
+                            <button class="btn btn-sm btn-success save-action" type="button" aria-label="Save location"><i class="bi bi-save"></i></button>
+                            <button class="btn btn-sm btn-outline-secondary cancel-action" type="button" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
+                            <button class="btn btn-sm btn-danger delete-action" type="button" aria-label="Delete location"><i class="bi bi-trash"></i></button>
                             {% endif %}
                         </div>
                         <div class="display-block">
@@ -133,10 +133,10 @@
                     <div class="location-group editable-card" data-update-url="{% url 'address_update' location.address.id %}" data-delete-url="{% url 'location_address_delete' location.id %}">
                         <div class="card-actions">
                             {% if has_edit_permission %}
-                            <button class="icon-button edit-toggle" type="button" aria-label="Edit address">✎</button>
-                            <button class="icon-button save-action" type="button" aria-label="Save address">💾</button>
-                            <button class="icon-button cancel-action" type="button" aria-label="Cancel">✕</button>
-                            <button class="icon-button delete-action" type="button" aria-label="Delete address">🗑</button>
+                            <button class="btn btn-sm btn-outline-secondary edit-toggle" type="button" aria-label="Edit address"><i class="bi bi-pencil"></i></button>
+                            <button class="btn btn-sm btn-success save-action" type="button" aria-label="Save address"><i class="bi bi-save"></i></button>
+                            <button class="btn btn-sm btn-outline-secondary cancel-action" type="button" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
+                            <button class="btn btn-sm btn-danger delete-action" type="button" aria-label="Delete address"><i class="bi bi-trash"></i></button>
                             {% endif %}
                         </div>
                         <h4>Address</h4>
@@ -157,10 +157,18 @@
                         {% endif %}
                         <div class="inline-errors"></div>
                     </div>
-                    {% elif has_edit_permission %}
-                    <div class="add-form" data-create-url="{% url 'location_address_create' location.id %}">
-                        <h4>Add Address</h4>
-                        <input class="edit-input" type="text" name="street_address_1" maxlength="255" placeholder="Street address">
+                    {% else %}
+                    <div class="location-group">
+                        <div class="section-header">
+                            <h4>Address</h4>
+                            {% if has_edit_permission %}
+                            <button class="add-toggle add-text-button" type="button" data-target="#location-address-add-{{ location.id }}">+ Add Address</button>
+                            {% endif %}
+                        </div>
+                        {% if has_edit_permission %}
+                        <div id="location-address-add-{{ location.id }}" class="add-form" data-create-url="{% url 'location_address_create' location.id %}">
+                            <h4>Add Address</h4>
+                            <input class="edit-input" type="text" name="street_address_1" maxlength="255" placeholder="Street address">
                         <input class="edit-input" type="text" name="street_address_2" maxlength="255" placeholder="Address line 2">
                         <div class="row">
                             <input class="edit-input" type="text" name="city" maxlength="100" placeholder="City">
@@ -172,6 +180,8 @@
                             <button class="btn cancel-create" type="button">Cancel</button>
                         </div>
                         <div class="inline-errors"></div>
+                    </div>
+                    {% endif %}
                     </div>
                     {% endif %}
 
@@ -187,10 +197,10 @@
                             <li class="editable-card" data-update-url="{% url 'contact_update' contact.id %}" data-delete-url="{% url 'contact_remove_from_location' location.id contact.id %}">
                                 <div class="card-actions">
                                     {% if has_edit_permission %}
-                                    <button class="icon-button edit-toggle" type="button" aria-label="Edit contact">✎</button>
-                                    <button class="icon-button save-action" type="button" aria-label="Save contact">💾</button>
-                                    <button class="icon-button cancel-action" type="button" aria-label="Cancel">✕</button>
-                                    <button class="icon-button delete-action" type="button" aria-label="Delete contact">🗑</button>
+                                    <button class="btn btn-sm btn-outline-secondary edit-toggle" type="button" aria-label="Edit contact"><i class="bi bi-pencil"></i></button>
+                                    <button class="btn btn-sm btn-success save-action" type="button" aria-label="Save contact"><i class="bi bi-save"></i></button>
+                                    <button class="btn btn-sm btn-outline-secondary cancel-action" type="button" aria-label="Cancel"><i class="bi bi-x-lg"></i></button>
+                                    <button class="btn btn-sm btn-danger delete-action" type="button" aria-label="Delete contact"><i class="bi bi-trash"></i></button>
                                     {% endif %}
                                 </div>
                                 <div class="display-block">

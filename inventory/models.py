@@ -89,6 +89,10 @@ class Inventory(models.Model):
     def __str__(self):
         return f"{self.type} {self.grade} {self.color} {self.size}"
 
+    def get_display_name(self):
+        """Get a formatted display name for the inventory item"""
+        return f"{self.type.name} {self.grade.name}"
+
     def clean(self):
         """Validate that grade, color, and size are valid for this type"""
         from django.core.exceptions import ValidationError

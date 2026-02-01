@@ -43,7 +43,9 @@ docker compose exec web python manage.py collectstatic --noinput
 6. **Seed data**
 ```bash
 docker compose exec web python manage.py seed_inventory_types
+docker compose exec web python manage.py seed_test_inventory
 docker compose exec web python manage.py seed_test_customers
+docker compose exec web python manage.py seed_test_orders
 ```
 
 ---

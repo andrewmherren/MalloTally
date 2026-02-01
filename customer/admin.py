@@ -19,13 +19,15 @@ class AddressAdmin(admin.ModelAdmin):
 
 @admin.register(Location)
 class LocationAdmin(admin.ModelAdmin):
-    list_display = ("name", "address")
-    search_fields = ("name",)
+    list_display = ("name", "customer", "address")
+    search_fields = ("name", "customer__name")
+    list_filter = ("customer",)
     filter_horizontal = ("contacts",)
 
 
 @admin.register(Customer)
 class CustomerAdmin(admin.ModelAdmin):
-    list_display = ("name", "address")
+    list_display = ("name", "is_active")
     search_fields = ("name",)
-    filter_horizontal = ("locations", "contacts")
+    filter_horizontal = ("contacts",)
+    list_filter = ("is_active",)

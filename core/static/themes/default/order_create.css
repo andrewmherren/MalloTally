@@ -1,0 +1,88 @@
+/* Order Create Page Styles */
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.back-link {
+    color: #3498db;
+    text-decoration: none;
+    font-weight: 500;
+    transition: color 0.3s ease;
+}
+
+.back-link:hover {
+    color: #2980b9;
+}
+
+.customer-search-wrapper {
+    position: relative;
+}
+
+#customer-results {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: white;
+    border: 1px solid #ced4da;
+    border-top: none;
+    border-radius: 0 0 0.25rem 0.25rem;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+    max-height: 250px;
+    overflow-y: auto;
+    display: none;
+    margin-top: -1px;
+}
+
+#customer-results.show {
+    display: block;
+}
+
+#customer-results .list-group-item {
+    display: block;
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid #e9ecef;
+    border-radius: 0;
+    cursor: pointer;
+    padding: 0.5rem 0.75rem;
+    font-size: 1rem;
+    color: #212529;
+    background-color: white;
+    text-decoration: none;
+    transition: all 0.15s ease-in-out;
+}
+
+#customer-results .list-group-item:first-child {
+    border-top: none;
+}
+
+#customer-results .list-group-item:last-child {
+    border-bottom: none;
+    border-radius: 0 0 0.25rem 0.25rem;
+}
+
+#customer-results .list-group-item:hover {
+    background-color: #0d6efd;
+    color: white;
+}
+
+#customer-results .list-group-item:active {
+    background-color: #0a58ca;
+    color: white;
+}
+
+#customer-results .list-group-item.text-muted {
+    cursor: default;
+    color: #6c757d;
+    font-style: italic;
+}
+
+#customer-results .list-group-item.text-muted:hover {
+    background-color: white;
+}

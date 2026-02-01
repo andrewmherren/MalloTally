@@ -21,6 +21,14 @@
     </div>
     {% endif %}
 
+    {% if perms.order.can_view_order %}
+    <div class="dashboard-card">
+        <h2 style="margin-top: 0;">📋 Orders</h2>
+        <p>Create and manage customer orders.</p>
+        <a href="{% url 'order_list' %}" class="btn" style="display: inline-block;">View Orders</a>
+    </div>
+    {% endif %}
+
     {% if user.is_staff %}
     <div class="dashboard-card">
         <h2 style="margin-top: 0;">👤 Admin</h2>

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Create Order{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'themes/default/order_create.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="page-header">
+        <h1 class="mb-0">Create Order</h1>
+        <a href="{% url 'order_list' %}" class="back-link">
+            ← Back to Orders
+        </a>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-body">
+                    <form id="create-order-form" method="post">
+                        {% csrf_token %}
+                        
+                        <!-- Step 1: Customer Selection -->
+                        <div id="step-1" class="step-section">
+                            <h5 class="mb-3">Step 1: Select Customer</h5>
+                            <div class="mb-3 customer-search-wrapper">
+                                <label for="customer-search" class="form-label">Customer</label>
+                                <input type="text" id="customer-search" class="form-control" placeholder="Type to search customers..." autocomplete="off">
+                                <input type="hidden" id="customer-id" value="">
+                                <div id="customer-results" class="list-group"></div>
+                            </div>
+                        </div>
+
+                        <!-- Step 2: Location Selection -->
+                        <div id="step-2" class="step-section d-none">
+                            <h5 class="mb-3">Step 2: Select Location</h5>
+                            <p class="text-muted">Customer: <strong id="selected-customer-name"></strong></p>
+                            <div class="mb-3">
+                                <label for="location-select" class="form-label">Location</label>
+                                <select id="location-select" name="location" class="form-select" required>
+                                    <option value="">Choose a location...</option>
+                                </select>
+                            </div>
+                            <div>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="bi bi-check-lg"></i> Create Order
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="{% static 'js/order_create.js' %}"></script>
+<script>
+// Initialize with customer data from Django template
+initializeOrderCreate([
+    {% for customer in customers %}
+    { 
+        id: {{ customer.id }}, 
+        name: "{{ customer.name|escapejs }}", 
+        locations: [
+            {% for location in customer.locations.all %}
+            { id: {{ location.id }}, name: "{{ location.name|escapejs }}" },
+            {% endfor %}
+        ]
+    }{% if not forloop.last %},{% endif %}
+    {% endfor %}
+]);
+</script>
+{% endblock %}

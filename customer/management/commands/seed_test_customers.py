@@ -228,32 +228,29 @@ class Command(BaseCommand):
             },
         ]
 
-        # Create simple customers (5)
-        self.stdout.write("Creating simple customers...")
-        for i, company in enumerate(companies[:5]):
+        # Create customers with locations
+        self.stdout.write("Creating customers with locations...")
+        for i, company in enumerate(companies):
             # Create customer
             customer = Customer.objects.create(name=company["name"])
 
-            # Create and link contact
-            contact_data = company["contacts"][0]
-            contact = Contact.objects.create(**contact_data)
-            customer.contacts.add(contact)
+            # Determine number of locations: first 5 get 1, rest get 2-3
+            num_locations = 1 if i < 5 else (2 if i % 2 == 0 else 3)
 
-            self.stdout.write(f"✓ Created simple customer: {company['name']}")
-
-        # Create complex customers with locations (5)
-        self.stdout.write("Creating complex customers with locations...")
-        for i, company in enumerate(companies[5:], start=5):
-            # Create customer
-            customer = Customer.objects.create(name=company["name"])
-
-            # Create 2-3 locations with addresses and contacts
-            num_locations = 2 if i % 2 == 0 else 3
             for loc_idx in range(num_locations):
-                location_addr = Address.objects.create(**addresses[i + loc_idx])
+                # Create address for location
+                address_idx = (i * 2 + loc_idx) % len(addresses)
+                location_addr = Address.objects.create(**addresses[address_idx])
 
+                # Create location with descriptive name
+                location_name = (
+                    f"{company['name']} - Main Office"
+                    if num_locations == 1
+                    else f"{company['name']} - Location {loc_idx + 1}"
+                )
                 location = Location.objects.create(
-                    name=f"{company['name']} - Location {loc_idx + 1}",
+                    customer=customer,
+                    name=location_name,
                     address=location_addr,
                 )
 
@@ -262,15 +259,16 @@ class Command(BaseCommand):
                     contact, _ = Contact.objects.get_or_create(**contact_data)
                     location.contacts.add(contact)
 
-                customer.locations.add(location)
+            # Also add contacts to customer level
+            for contact_data in company["contacts"]:
+                contact, _ = Contact.objects.get_or_create(**contact_data)
+                customer.contacts.add(contact)
 
-                # Also add contacts to customer
-                for contact_data in company["contacts"]:
-                    contact, _ = Contact.objects.get_or_create(**contact_data)
-                    customer.contacts.add(contact)
-
+            location_text = (
+                "location" if num_locations == 1 else f"{num_locations} locations"
+            )
             self.stdout.write(
-                f"✓ Created complex customer: {company['name']} with {num_locations} locations"
+                f"✓ Created customer: {company['name']} with {location_text}"
             )
 
         self.stdout.write(self.style.SUCCESS("✓ Successfully seeded 10 test customers"))

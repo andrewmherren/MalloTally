@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Orders{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'themes/default/orders.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="orders-header">
+    <h1>Orders</h1>
+    {% if perms.order.add_order %}
+    <a href="{% url 'order_create' %}" class="btn btn-primary">
+        <i class="bi bi-plus-lg"></i> New Order
+    </a>
+    {% endif %}
+</div>
+
+{% if orders %}
+<table id="ordersTable">
+    <thead>
+        <tr>
+            <th>
+                <a href="?sort=id&order={% if sort == 'id' and order == 'asc' %}desc{% else %}asc{% endif %}"
+                    class="sort-link">
+                    Order ID {% if sort == 'id' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                </a>
+                <input type="text" class="column-filter" name="id" value="{{ filters.id }}" placeholder="Filter...">
+            </th>
+            <th>
+                <a href="?sort=location__customer__name&order={% if sort == 'location__customer__name' and order == 'asc' %}desc{% else %}asc{% endif %}"
+                    class="sort-link">
+                    Customer {% if sort == 'location__customer__name' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                </a>
+                <input type="text" class="column-filter" name="customer" value="{{ filters.customer }}" placeholder="Filter by customer...">
+            </th>
+            <th>
+                <a href="?sort=status__name&order={% if sort == 'status__name' and order == 'asc' %}desc{% else %}asc{% endif %}"
+                    class="sort-link">
+                    Status {% if sort == 'status__name' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                </a>
+                <div class="status-multiselect-wrapper">
+                    <button class="status-multiselect-button" type="button">
+                        <span class="status-selected-text">All Statuses</span>
+                        <i class="bi bi-chevron-down"></i>
+                    </button>
+                    <div class="status-multiselect-menu">
+                        {% for status in all_statuses %}
+                        <label class="status-option">
+                            <input type="checkbox" name="status" value="{{ status.name }}" {% if status.name in selected_statuses %}checked{% endif %}>
+                            <span>{{ status.name }}</span>
+                        </label>
+                        {% endfor %}
+                    </div>
+                </div>
+            </th>
+            <th>
+                <a href="?sort=created_at&order={% if sort == 'created_at' and order == 'asc' %}desc{% else %}asc{% endif %}"
+                    class="sort-link">
+                    Created {% if sort == 'created_at' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                </a>
+            </th>
+            <th>
+                <a href="?sort=updated_at&order={% if sort == 'updated_at' and order == 'asc' %}desc{% else %}asc{% endif %}"
+                    class="sort-link">
+                    Updated {% if sort == 'updated_at' %}{% if order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                </a>
+            </th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for order in orders %}
+        <tr onclick="window.location='{% url 'order_detail' order.id %}'" style="cursor: pointer;">
+            <td><strong>#{{ order.id }}</strong></td>
+            <td class="customer-location-cell">
+                <div class="customer-name">{{ order.location.customer.name }}</div>
+                <div class="location-name">{{ order.location.name }}</div>
+            </td>
+            <td>
+                <span class="badge bg-{{ order.status.name|lower }}">{{ order.status.name }}</span>
+            </td>
+            <td>{{ order.created_at|date:"M d, Y" }}</td>
+            <td>{{ order.updated_at|date:"M d, Y" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No orders found.</p>
+{% endif %}
+
+<script src="{% static 'js/orders.js' %}"></script>
+{% endblock %}
