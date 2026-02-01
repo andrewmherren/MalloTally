@@ -55,11 +55,11 @@
 /* Filter Inputs */
 .column-filter {
     width: 100%;
-    padding: 0.4rem 0.5rem;
+    padding: 0.5rem;
     margin-top: 0.5rem;
-    border: 1px solid #dee2e6;
-    border-radius: 3px;
-    font-size: 0.875rem;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    font-size: 0.85rem;
     box-sizing: border-box;
 }
 
@@ -77,12 +77,12 @@
 
 .status-multiselect-button {
     width: 100%;
-    padding: 0.4rem 0.5rem;
-    border: 1px solid #dee2e6;
-    border-radius: 3px;
+    padding: 0.5rem;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
     background-color: white;
     color: #333;
-    font-size: 0.875rem;
+    font-size: 0.85rem;
     cursor: pointer;
     display: flex;
     justify-content: space-between;
@@ -292,6 +292,10 @@ p {
     display: block;
     width: 100%;
     box-sizing: border-box;
+    padding: 0.5rem;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    font-size: 0.85rem;
 }
 
 #ordersTable th:nth-child(2) {
@@ -303,6 +307,10 @@ p {
     width: 100%;
     box-sizing: border-box;
     margin-top: 0.25rem;
+    padding: 0.5rem;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    font-size: 0.85rem;
 }
 
 #ordersTable th:nth-child(3) {

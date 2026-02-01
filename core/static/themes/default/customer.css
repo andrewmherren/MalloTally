@@ -60,26 +60,6 @@
     gap: 1rem;
 }
 
-.list-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.75rem;
-}
-
-.table-header-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-}
-
-.add-customer-button {
-    display: inline-flex;
-    align-items: center;
-}
-
 .header-actions {
     display: flex;
     align-items: center;
@@ -150,7 +130,7 @@
 
 .info-group {
     margin-bottom: 1rem;
-    margin-top: .5rem;
+    margin-top: 0.5rem;
 }
 
 .info-group h3 {
@@ -158,8 +138,6 @@
     color: #34495e;
     font-size: 1.1rem;
 }
-
-/* Customer Information spacing tweaks */
 
 .info-section .info-group+.info-group {
     margin-top: 0.75rem;
@@ -172,6 +150,8 @@
 .info-group:last-child {
     margin-bottom: 0;
 }
+
+/* Customer Delete Button */
 
 .customer-delete-section {
     display: flex;
@@ -206,6 +186,8 @@
     transform: translateY(0);
 }
 
+/* Address Block */
+
 .address-block {
     background: #f8f9fa;
     padding: 0.75rem 1rem;
@@ -217,6 +199,8 @@
 .address-block p {
     margin: 0;
 }
+
+/* Contact Cards */
 
 .contacts-container {
     display: flex;
@@ -333,7 +317,27 @@
     flex: 1;
 }
 
-/* Inline Edit Styles */
+.accordion-icon {
+    display: inline-block;
+    transition: transform 0.3s ease;
+    margin-left: 1rem;
+}
+
+.accordion-header[aria-expanded="true"] .accordion-icon {
+    transform: rotate(180deg);
+}
+
+.accordion-content {
+    display: none;
+    padding: 1.5rem;
+    background: #fff;
+}
+
+.accordion-content.show {
+    display: block;
+}
+
+/* Section Header */
 
 .section-header {
     display: flex;
@@ -342,6 +346,8 @@
     gap: 1rem;
     margin-bottom: 0.5rem;
 }
+
+/* Editable Header */
 
 .editable-header {
     display: flex;
@@ -364,7 +370,8 @@
     padding-right: 0.5rem;
 }
 
-/* Button Styles (match order detail) */
+/* Button Styles */
+
 .btn {
     border: none;
     border-radius: 4px;
@@ -403,14 +410,29 @@
     background: #c0392b;
 }
 
+.btn-outline-secondary {
+    background: #ecf0f1;
+    color: #2c3e50;
+    border: 1px solid #bdc3c7;
+}
+
+.btn-outline-secondary:hover {
+    background: #d5dbdb;
+    border-color: #95a5a6;
+}
+
 .btn-sm {
     padding: 0.35rem 0.6rem;
     font-size: 0.8rem;
 }
 
+.btn-lg {
+    padding: 0.6rem 1.2rem;
+    font-size: 0.95rem;
+}
+
 .card-actions,
-.edit-actions,
-.location-actions {
+.edit-actions {
     display: flex;
     align-items: center;
     gap: 0.5rem;
@@ -418,47 +440,12 @@
     justify-content: flex-end;
 }
 
-.card-actions {
-    position: absolute;
-    top: 0.6rem;
-    right: 0.75rem;
-    margin-bottom: 0;
+.edit-actions {
+    display: none;
 }
 
-.icon-button {
-    background: transparent;
-    border: none;
-    color: #2c3e50;
-    padding: 0.2rem;
-    cursor: pointer;
-    font-size: 1.2rem;
-    font-weight: 700;
-    line-height: 1;
-}
+/* Add/Edit Form Styles */
 
-.icon-button.delete-action {
-    color: #c0392b;
-    font-weight: 800;
-}
-
-.icon-button.delete-action:hover {
-    color: #922b21;
-}
-
-.icon-button.add-toggle {
-    color: #1e7e34;
-    font-weight: 800;
-}
-
-.icon-button.add-toggle:hover {
-    color: #155d27;
-}
-
-.icon-button:hover {
-    color: #2980b9;
-}
-
-/* Text-based add buttons */
 .add-text-button {
     background: #3498db;
     color: #fff;
@@ -518,6 +505,10 @@
     display: block;
 }
 
+.edit-mode .edit-actions {
+    display: flex;
+}
+
 .edit-mode .card-actions {
     position: static;
     display: flex;
@@ -567,6 +558,8 @@
     margin-top: 0.5rem;
 }
 
+/* Error and State Messages */
+
 .inline-errors {
     display: none;
     color: #721c24;
@@ -588,38 +581,7 @@
     font-style: italic;
 }
 
-.accordion-header .edit-input {
-    display: none;
-    max-width: 50%;
-}
-
-.accordion-item.edit-mode .accordion-title {
-    display: none;
-}
-
-.accordion-item.edit-mode .accordion-header .edit-input {
-    display: inline-block;
-}
-
-.accordion-icon {
-    display: inline-block;
-    transition: transform 0.3s ease;
-    margin-left: 1rem;
-}
-
-.accordion-header[aria-expanded="true"] .accordion-icon {
-    transform: rotate(180deg);
-}
-
-.accordion-content {
-    display: none;
-    padding: 1.5rem;
-    background: #fff;
-}
-
-.accordion-content.show {
-    display: block;
-}
+/* Location Styles */
 
 .location-group {
     margin-bottom: 1.5rem;
@@ -674,6 +636,193 @@
     border-radius: 4px;
 }
 
+/* Orders Table */
+
+.orders-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1rem;
+}
+
+.orders-table thead {
+    background: #f8f9fa;
+}
+
+.orders-table th {
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: #2c3e50;
+    border-bottom: 2px solid #e0e0e0;
+}
+
+.orders-table td {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid #ecf0f1;
+}
+
+.orders-table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.orders-table tbody tr:hover {
+    background-color: #f8f9fa;
+}
+
+.orders-table .sort-link {
+    color: #3498db;
+    text-decoration: none;
+    font-weight: 600;
+    display: block;
+    margin-bottom: 0.5rem;
+    transition: color 0.2s ease;
+}
+
+.orders-table .sort-link:hover {
+    color: #2980b9;
+}
+
+.orders-table .column-filter {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    box-sizing: border-box;
+}
+
+.orders-table .location-filter {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    font-size: 0.85rem;
+}
+
+/* Status Multiselect Dropdown - Reusable Component */
+.status-multiselect-wrapper {
+    position: relative;
+    margin-top: 0.5rem;
+}
+
+.status-multiselect-button {
+    width: 100%;
+    padding: 0.5rem;
+    border: 1px solid #bdc3c7;
+    border-radius: 4px;
+    background-color: white;
+    color: #333;
+    font-size: 0.85rem;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: border-color 0.2s ease;
+}
+
+.status-multiselect-button:hover {
+    border-color: #0056b3;
+}
+
+.status-multiselect-button:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.status-multiselect-button .bi {
+    font-size: 0.75rem;
+    transition: transform 0.2s ease;
+}
+
+.status-multiselect-button.open .bi {
+    transform: rotate(180deg);
+}
+
+.status-selected-text {
+    flex: 1;
+    text-align: left;
+}
+
+.status-multiselect-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    background-color: white;
+    border: 1px solid #dee2e6;
+    border-top: none;
+    border-radius: 0 0 3px 3px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    max-height: 250px;
+    overflow-y: auto;
+    z-index: 1000;
+    display: none;
+}
+
+.status-multiselect-menu.open {
+    display: block;
+}
+
+.status-option {
+    display: flex;
+    align-items: center;
+    padding: 0.6rem 0.75rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid #f0f0f0;
+    user-select: none;
+}
+
+.status-option:last-child {
+    border-bottom: none;
+}
+
+.badge {
+    display: inline-block;
+    padding: 0.4rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    text-transform: capitalize;
+}
+
+.badge.bg-draft {
+    background-color: #e9ecef !important;
+    color: #495057;
+}
+
+.badge.bg-confirmed {
+    background-color: #d1ecf1 !important;
+    color: #0c5460;
+}
+
+.badge.bg-in_progress {
+    background-color: #fff3cd !important;
+    color: #856404;
+}
+
+.badge.bg-completed {
+    background-color: #d4edda !important;
+    color: #155724;
+}
+
+.badge.bg-cancelled {
+    background-color: #f8d7da !important;
+    color: #721c24;
+}
+
+/* Orders Section Placeholder */
+
+.placeholder-text {
+    color: #95a5a6;
+    font-style: italic;
+    padding: 2rem;
+    text-align: center;
+    background: #f8f9fa;
+    border-radius: 4px;
+}
+
 /* Modal */
 
 .modal-overlay {
@@ -714,6 +863,8 @@
     justify-content: flex-end;
     gap: 0.75rem;
 }
+
+/* Responsive Design */
 
 @media (max-width: 768px) {
     .customer-detail-header {

@@ -4,6 +4,8 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.views.decorators.http import require_POST
 
+from order.models import Order, OrderStatus
+
 from .forms import AddressForm, ContactForm, CustomerForm, LocationForm
 from .models import Address, Contact, Customer, Location
 
@@ -34,8 +36,69 @@ def customer_list(request):
 def customer_detail(request, pk):
     customer = get_object_or_404(Customer, pk=pk, is_active=True)
 
+    # Get orders for this customer
+    customer_orders = Order.objects.filter(location__customer=customer).select_related(
+        "location", "status"
+    )
+
+    # Get all statuses for filter dropdown
+    all_statuses = OrderStatus.objects.all().order_by("name")
+
+    # Apply filters and sorting
+    filters = {
+        "id": request.GET.get("order_id", ""),
+        "location": request.GET.get("location", ""),
+        "status": request.GET.get("status", ""),
+    }
+
+    # By default, select all statuses (using IDs for reliability)
+    selected_status_ids = list(all_statuses.values_list("id", flat=True))
+    selected_statuses = list(all_statuses.values_list("name", flat=True))
+
+    if filters["status"]:
+        selected_statuses = [s.strip() for s in filters["status"].split(",")]
+        selected_status_ids = list(
+            all_statuses.filter(name__in=selected_statuses).values_list("id", flat=True)
+        )
+
+    # Always apply the status filter (with all statuses by default)
+    customer_orders = customer_orders.filter(status_id__in=selected_status_ids)
+
+    if filters["id"]:
+        customer_orders = customer_orders.filter(id__icontains=filters["id"])
+
+    if filters["location"]:
+        customer_orders = customer_orders.filter(location_id=filters["location"])
+
+    # Apply sorting
+    orders_sort = request.GET.get("orders_sort", "updated_at")
+    orders_order = request.GET.get("orders_order", "desc")
+
+    # Validate sort field to prevent injection
+    valid_sorts = [
+        "id",
+        "location__name",
+        "status__name",
+        "created_at",
+        "updated_at",
+    ]
+    if orders_sort not in valid_sorts:
+        orders_sort = "updated_at"
+
+    # Apply sort
+    if orders_order == "asc":
+        customer_orders = customer_orders.order_by(orders_sort)
+    else:
+        customer_orders = customer_orders.order_by(f"-{orders_sort}")
+
     context = {
         "customer": customer,
+        "customer_orders": customer_orders,
+        "all_statuses": all_statuses,
+        "selected_statuses": selected_statuses,
+        "filters": filters,
+        "orders_sort": orders_sort,
+        "orders_order": orders_order,
         "has_edit_permission": request.user.has_perm("customer.can_edit_customer"),
     }
 

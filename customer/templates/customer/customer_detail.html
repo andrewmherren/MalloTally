@@ -220,7 +220,82 @@
 
             <section class="orders-section">
                 <h2>Orders</h2>
-                <p class="placeholder-text">Orders will be displayed here in the future.</p>
+                {% if customer_orders %}
+                <table id="customerOrdersTable" class="orders-table">
+                    <thead>
+                        <tr>
+                            <th>
+                                <a href="?orders_sort=id&orders_order={% if orders_sort == 'id' and orders_order == 'asc' %}desc{% else %}asc{% endif %}"
+                                    class="sort-link">
+                                    Order ID {% if orders_sort == 'id' %}{% if orders_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                                </a>
+                                <input type="text" class="column-filter orders-filter" name="order_id" data-field="id" placeholder="Filter...">
+                            </th>
+                            <th>
+                                <a href="?orders_sort=location__name&orders_order={% if orders_sort == 'location__name' and orders_order == 'asc' %}desc{% else %}asc{% endif %}"
+                                    class="sort-link">
+                                    Location {% if orders_sort == 'location__name' %}{% if orders_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                                </a>
+                                <select class="column-filter orders-filter location-filter" name="location" data-field="location">
+                                    <option value="">All Locations</option>
+                                    {% for location in customer.locations.all %}
+                                    <option value="{{ location.id }}" {% if filters.location == location.id|stringformat:"s" %}selected{% endif %}>{{ location.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </th>
+                            <th>
+                                <a href="?orders_sort=status__name&orders_order={% if orders_sort == 'status__name' and orders_order == 'asc' %}desc{% else %}asc{% endif %}"
+                                    class="sort-link">
+                                    Status {% if orders_sort == 'status__name' %}{% if orders_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                                </a>
+                                <div class="status-multiselect-wrapper orders-status-wrapper">
+                                    <button class="status-multiselect-button orders-status-button" type="button">
+                                        <span class="status-selected-text">All Statuses</span>
+                                        <i class="bi bi-chevron-down"></i>
+                                    </button>
+                                    <div class="status-multiselect-menu orders-status-menu">
+                                        {% for status in all_statuses %}
+                                        <label class="status-option">
+                                            <input type="checkbox" name="status" value="{{ status.name }}" class="orders-status-checkbox" {% if status.name in selected_statuses %}checked{% endif %}>
+                                            <span>{{ status.name }}</span>
+                                        </label>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </th>
+                            <th>
+                                <a href="?orders_sort=created_at&orders_order={% if orders_sort == 'created_at' and orders_order == 'asc' %}desc{% else %}asc{% endif %}"
+                                    class="sort-link">
+                                    Created {% if orders_sort == 'created_at' %}{% if orders_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                                </a>
+                            </th>
+                            <th>
+                                <a href="?orders_sort=updated_at&orders_order={% if orders_sort == 'updated_at' and orders_order == 'asc' %}desc{% else %}asc{% endif %}"
+                                    class="sort-link">
+                                    Updated {% if orders_sort == 'updated_at' %}{% if orders_order == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+                                </a>
+                            </th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in customer_orders %}
+                        <tr onclick="window.location='{% url 'order_detail' order.id %}'" style="cursor: pointer;">
+                            <td><strong>#{{ order.id }}</strong></td>
+                            <td>{{ order.location.name }}</td>
+                            <td>
+                                <span class="badge bg-{{ order.status.name|lower }}">{{ order.status.name }}</span>
+                            </td>
+                            <td>{{ order.created_at|date:"M d, Y" }}</td>
+                            <td>{{ order.updated_at|date:"M d, Y" }}</td>
+                            <td>${{ order.total|floatformat:2 }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="placeholder-text">No orders found.</p>
+                {% endif %}
             </section>
         </main>
     </div>
@@ -228,6 +303,7 @@
 
 <script src="{% static 'js/accordion.js' %}"></script>
 <script src="{% static 'js/customer_detail.js' %}"></script>
+<script src="{% static 'js/customer_orders.js' %}"></script>
 
 <div id="confirm-modal" class="modal-overlay" aria-hidden="true">
     <div class="modal">
